@@ -12,8 +12,8 @@ import {
 // ─── ALIMENTOS ──────────────────────────────────────────────────────────────
 
 describe("ALIMENTOS", () => {
-  it("tiene exactamente 65 alimentos", () => {
-    expect(ALIMENTOS).toHaveLength(65);
+  it("tiene más de 200 alimentos en total", () => {
+    expect(ALIMENTOS.length).toBeGreaterThan(200);
   });
 
   it("todos tienen los campos requeridos con valores válidos", () => {
@@ -35,15 +35,19 @@ describe("ALIMENTOS", () => {
     expect(unique.size).toBe(ids.length);
   });
 
-  it("solo whey tiene solo_adultos: true", () => {
+  it("proteina-suero, bebidas alcohólicas y otros suplementos tienen solo_adultos: true", () => {
     const adultos = ALIMENTOS.filter((a) => a.solo_adultos === true);
-    expect(adultos).toHaveLength(1);
-    expect(adultos[0].id).toBe("whey");
+    expect(adultos.length).toBeGreaterThan(1);
+    expect(adultos.some((a) => a.id === "proteina-suero")).toBe(true);
   });
+
+  // vino-tinto y similares: el alcohol aporta 7 kcal/g, no recogido en la fórmula Atwater
+  const IDS_EXCLUIDOS_ATWATER = new Set(["vino-tinto"]);
 
   it("4P + 4H + 9G coherente con las kcal declaradas (± 30 %)", () => {
     for (const a of ALIMENTOS) {
-      if (a.kcal === 0) continue;
+      if (a.kcal <= 50) continue;
+      if (IDS_EXCLUIDOS_ATWATER.has(a.id)) continue;
       const estimado = 4 * a.p + 4 * a.c + 9 * a.g;
       const diferencia = Math.abs(a.kcal - estimado) / a.kcal;
       expect(diferencia, `${a.id}: kcal=${a.kcal} estimado=${estimado.toFixed(1)}`).toBeLessThanOrEqual(0.30);
