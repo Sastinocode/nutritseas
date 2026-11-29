@@ -1465,6 +1465,18 @@ function ModalExportarPdf({
       const { construirModeloPdf } = await import("@/lib/pdf/modelo")
       const { dibujarPdf } = await import("@/lib/pdf/dibujar")
       const menu = diarioAMenuPdf(diario)
+      if (menu.dias.length === 0) {
+        setError("No hay días con alimentos registrados.")
+        setGenerando(false)
+        return
+      }
+      if (!paraCompartir) {
+        const { data: { user } } = await supabase.auth.getUser()
+        if (user) {
+          const { data: p } = await supabase.from("perfiles").select("nombre").eq("id", user.id).maybeSingle()
+          if (p?.nombre) menu.alumnoNombre = p.nombre
+        }
+      }
       const opciones: OpcionesPdf = { paraCompartir, incluirObjetivoMacros: inclObjetivo }
       const modelo = construirModeloPdf(menu, opciones)
       const bytes = await dibujarPdf(modelo)
@@ -1574,6 +1586,18 @@ function ModalExportarPdfMenu({
     setGenerando(true); setError(null)
     try {
       const menuPdf = await menuSupabaseAMenuPdf(menu)
+      if (menuPdf.dias.length === 0) {
+        setError("Este menú no tiene alimentos base. Añade alimentos en el constructor.")
+        setGenerando(false)
+        return
+      }
+      if (!paraCompartir) {
+        const { data: { user } } = await supabase.auth.getUser()
+        if (user) {
+          const { data: p } = await supabase.from("perfiles").select("nombre").eq("id", user.id).maybeSingle()
+          if (p?.nombre) menuPdf.alumnoNombre = p.nombre
+        }
+      }
       const { construirModeloPdf } = await import("@/lib/pdf/modelo")
       const { dibujarPdf } = await import("@/lib/pdf/dibujar")
       const opciones: OpcionesPdf = { paraCompartir, incluirObjetivoMacros: inclObjetivo }
