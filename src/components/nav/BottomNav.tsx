@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, BookOpen, UtensilsCrossed, FlaskConical, Trophy, GraduationCap, ClipboardList, LayoutDashboard, Microscope } from "lucide-react";
+import { Home, BookOpen, UtensilsCrossed, FlaskConical, Trophy, GraduationCap, ClipboardList, LayoutDashboard, Microscope, Salad } from "lucide-react";
 
 const NAV_ALUMNOS = [
   { href: "/",             label: "Inicio",       Icon: Home           },
   { href: "/aprende",      label: "Aprende",      Icon: BookOpen       },
   { href: "/menus",        label: "Menús",        Icon: UtensilsCrossed},
+  { href: "/dieta",        label: "Dieta",        Icon: Salad          },
   { href: "/suplementos",  label: "Supl.",        Icon: FlaskConical   },
   { href: "/laboratorio",  label: "Lab.",          Icon: Microscope     },
   { href: "/retos",        label: "Retos",        Icon: Trophy         },
@@ -19,6 +20,7 @@ const NAV_PROFE = [
   { href: "/",             label: "Inicio",       Icon: Home           },
   { href: "/aprende",      label: "Aprende",      Icon: BookOpen       },
   { href: "/menus",        label: "Menús",        Icon: UtensilsCrossed},
+  { href: "/dieta",        label: "Dieta",        Icon: Salad          },
   { href: "/suplementos",  label: "Supl.",        Icon: FlaskConical   },
   { href: "/laboratorio",  label: "Lab.",          Icon: Microscope     },
   { href: "/retos",        label: "Retos",        Icon: Trophy         },
