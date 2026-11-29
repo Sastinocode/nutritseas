@@ -49,9 +49,12 @@ Todas las rutas `/(app)/*` están protegidas por `NavShell` (Server Component): 
 ### Funciones SECURITY DEFINER (evitan recursión en RLS)
 - `perfil_rol_actual()` → devuelve el rol del usuario en sesión
 - `perfil_estado_actual()` → devuelve el estado del usuario en sesión
-- `fn_sumar_xp(p_xp integer)` → suma XP al alumno activo (límite: 1-60 XP por llamada)
+- `fn_sumar_xp(p_xp integer, p_fuente text DEFAULT 'otro')` → suma XP al alumno activo; devuelve `jsonb {ok, xp, total_dia}` o `{ok: false, msg}`. Límites: 1–60 XP por llamada; fuentes controladas (`jardin`, `quiz`, `estaciones`, `menu_reto`) solo dan XP la primera vez del día (hora Madrid); tope global 150 XP/alumno/día. **Revocado a `anon`; solo `authenticated`.**
 - `fn_aprobar_entrega(uuid, integer)` → aprueba entrega y da XP
 - `fn_asignar_logro(uuid, uuid)` → asigna logro manual
+
+### Tablas relevantes
+- `xp_log(id, alumno_id, fuente, xp, created_at)` – registro append-only de cada suma de XP. RLS: alumno lee solo sus filas; nadie inserta directamente (solo `fn_sumar_xp`). Índice por `(alumno_id, fecha_madrid, fuente)`.
 
 ### Vistas
 - `ranking_clase` – solo `SELECT`, solo `authenticated`, filtra `estado='activo' AND rol='alumno'`
@@ -65,6 +68,7 @@ Todas las rutas `/(app)/*` están protegidas por `NavShell` (Server Component): 
 - `supabase/migrations/0002_cerrar_huecos_ranking_y_xp.sql` – refuerzo de ranking y fn_sumar_xp
 - `supabase/migrations/0003_laboratorio.sql` – tablas `platos` y `alimentos_propios` con RLS (Fase 6)
 - `supabase/migrations/0004_fix_trigger_estado.sql` – permite alumno borrador↔pendiente; solo profe puede aprobar/rechazar
+- `supabase/migrations/0005_xp_log_y_control_diario.sql` – tabla `xp_log`, nueva firma `fn_sumar_xp(integer, text)`, límites diarios (hora Madrid)
 
 ## Colores del sistema (siempre por variable CSS)
 
