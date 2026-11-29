@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Send,
   FileDown,
+  MoreVertical,
 } from "lucide-react"
 import { ALIMENTOS } from "@/data/alimentos"
 import type { Alimento } from "@/data/alimentos"
@@ -109,6 +110,53 @@ function diarioAMenuPdf(diario: DiarioDieta): MenuParaPdf {
     nombre: "Diario nutricional",
     dias,
   }
+}
+
+// ─── Menú Supabase → PDF ──────────────────────────────────────────────────────
+
+async function menuSupabaseAMenuPdf(menu: { id: string; nombre: string }): Promise<MenuParaPdf> {
+  const { data: itemsDB } = await supabase
+    .from("menu_items")
+    .select("dia, comida, tipo, ref_id, gramos, orden")
+    .eq("menu_id", menu.id)
+    .order("dia")
+    .order("orden")
+
+  const COMIDA_LABEL: Record<string, string> = {
+    desayuno: "Desayuno",
+    media_manana: "Media mañana",
+    comida: "Comida",
+    merienda: "Merienda",
+    cena: "Cena",
+  }
+
+  const porDia = new Map<number, Map<string, ItemMenuResuelto[]>>()
+  for (const it of itemsDB ?? []) {
+    if (it.tipo !== "base") continue
+    const a = ALIMENTOS.find(x => x.id === it.ref_id)
+    if (!a) continue
+    if (!porDia.has(it.dia)) porDia.set(it.dia, new Map())
+    const porComida = porDia.get(it.dia)!
+    if (!porComida.has(it.comida)) porComida.set(it.comida, [])
+    porComida.get(it.comida)!.push({
+      nombre: a.nombre, emoji: a.emoji, grupo: a.grupo, gramos: Number(it.gramos),
+      nutrPor100g: { kcal: a.kcal, p: a.p, c: a.c, g: a.g, fib: a.fib,
+        azuc: a.azuc, sat: a.sat, fe: a.fe, ca: a.ca,
+        mg: a.mg, k: a.k, na: a.na, vc: a.vc, vd: a.vd, b12: a.b12 },
+    })
+  }
+
+  const dias = [...porDia.entries()]
+    .sort(([x], [y]) => x - y)
+    .map(([diaNum, comidasMap]) => ({
+      dia: diaNum,
+      comidas: [...comidasMap.entries()].map(([comida, items]) => ({
+        nombre: COMIDA_LABEL[comida] ?? comida,
+        items,
+      })),
+    }))
+
+  return { id: menu.id, nombre: menu.nombre, dias }
 }
 
 // ─── Cálculos ────────────────────────────────────────────────────────────────
@@ -851,6 +899,8 @@ function TabEntregar({ totalesHoy }: { totalesHoy: { kcal: number; p: number; c:
   const [enviando, setEnviando] = useState(false)
   const [exito, setExito] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [menuContexto, setMenuContexto] = useState(false)
+  const [modalPdfMenu, setModalPdfMenu] = useState(false)
 
   useEffect(() => {
     async function cargar() {
@@ -937,14 +987,44 @@ function TabEntregar({ totalesHoy }: { totalesHoy: { kcal: number; p: number; c:
         </div>
       ) : (
         <>
-          <div className="rounded-xl p-4" style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}>
-            <p className="text-xs font-semibold" style={{ color: "var(--nt-soft)" }}>Menú activo</p>
-            <p className="text-sm font-bold mt-0.5" style={{ color: "var(--nt-dark)" }}>{menuActivo.nombre}</p>
-            <div className="mt-1.5 inline-flex px-2 py-0.5 rounded-full text-xs font-semibold"
-              style={{ background: estadoBg(menuActivo.compartido), color: estadoColor(menuActivo.compartido) }}>
-              {estadoLabel(menuActivo.compartido)}
+          <div className="rounded-xl p-4 relative" style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold" style={{ color: "var(--nt-soft)" }}>Menú activo</p>
+                <p className="text-sm font-bold mt-0.5 truncate" style={{ color: "var(--nt-dark)" }}>{menuActivo.nombre}</p>
+                <div className="mt-1.5 inline-flex px-2 py-0.5 rounded-full text-xs font-semibold"
+                  style={{ background: estadoBg(menuActivo.compartido), color: estadoColor(menuActivo.compartido) }}>
+                  {estadoLabel(menuActivo.compartido)}
+                </div>
+              </div>
+              <button
+                onClick={() => setMenuContexto(c => !c)}
+                className="p-1 rounded-lg flex-shrink-0"
+                style={{ color: "var(--nt-soft)" }}
+                aria-label="Opciones del menú"
+              >
+                <MoreVertical size={18} />
+              </button>
             </div>
+            {menuContexto && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setMenuContexto(false)} />
+                <div className="absolute right-4 top-10 z-20 rounded-xl shadow-lg overflow-hidden" style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}>
+                  <button
+                    onClick={() => { setMenuContexto(false); setModalPdfMenu(true) }}
+                    className="flex items-center gap-2 w-full px-4 py-3 text-sm"
+                    style={{ color: "var(--nt-dark)" }}
+                  >
+                    <FileDown size={15} style={{ color: "var(--nt-mid)" }} />
+                    Exportar PDF
+                  </button>
+                </div>
+              </>
+            )}
           </div>
+          {modalPdfMenu && (
+            <ModalExportarPdfMenu menu={menuActivo} onClose={() => setModalPdfMenu(false)} />
+          )}
 
           <div className="rounded-xl p-4" style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}>
             <p className="text-xs font-semibold mb-2" style={{ color: "var(--nt-soft)" }}>Resumen del día</p>
@@ -1471,6 +1551,88 @@ function ModalExportarPdf({
           <FileDown size={18} />
           {generando ? "Generando PDF…" : "Descargar PDF"}
         </button>
+      </div>
+    </>
+  )
+}
+
+// ─── Modal Exportar PDF (menú guardado) ──────────────────────────────────────
+
+function ModalExportarPdfMenu({
+  menu,
+  onClose,
+}: {
+  menu: { id: string; nombre: string }
+  onClose: () => void
+}) {
+  const [paraCompartir, setParaCompartir] = useState(true)
+  const [inclObjetivo, setInclObjetivo] = useState(false)
+  const [generando, setGenerando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function exportar() {
+    setGenerando(true); setError(null)
+    try {
+      const menuPdf = await menuSupabaseAMenuPdf(menu)
+      const { construirModeloPdf } = await import("@/lib/pdf/modelo")
+      const { dibujarPdf } = await import("@/lib/pdf/dibujar")
+      const opciones: OpcionesPdf = { paraCompartir, incluirObjetivoMacros: inclObjetivo }
+      const modelo = construirModeloPdf(menuPdf, opciones)
+      const bytes = await dibujarPdf(modelo)
+      const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = `menu-${menu.nombre.replace(/\s+/g, "-").toLowerCase()}.pdf`
+      a.click(); URL.revokeObjectURL(url); onClose()
+    } catch { setError("Error al generar el PDF. Inténtalo de nuevo.") }
+    finally { setGenerando(false) }
+  }
+
+  return (
+    <>
+      <div className="fixed inset-0 z-[55]" style={{ background: "rgba(0,0,0,0.45)" }} onClick={onClose} />
+      <div className="fixed bottom-0 left-0 right-0 z-[60] flex flex-col rounded-t-2xl" style={{ background: "var(--nt-bg)", maxHeight: "88vh" }}>
+        <div className="flex items-center justify-between px-4 pt-4 pb-3 flex-shrink-0" style={{ borderBottom: "1px solid var(--nt-line)" }}>
+          <div className="flex items-center gap-2 min-w-0">
+            <FileDown size={18} style={{ color: "var(--nt-mid)" }} />
+            <div className="font-bold text-sm truncate" style={{ color: "var(--nt-dark)" }}>PDF · {menu.nombre}</div>
+          </div>
+          <button onClick={onClose} style={{ color: "var(--nt-soft)" }}><X size={20} /></button>
+        </div>
+        <div className="overflow-y-auto px-4 py-5 space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold" style={{ color: "var(--nt-dark)" }}>Para compartir</p>
+              <p className="text-xs mt-0.5" style={{ color: "var(--nt-soft)" }}>Oculta datos personales</p>
+            </div>
+            <button role="switch" aria-checked={paraCompartir} onClick={() => setParaCompartir(v => !v)}
+              className="relative flex-shrink-0 w-11 h-6 rounded-full transition-colors"
+              style={{ background: paraCompartir ? "var(--nt-mid)" : "var(--nt-line)" }}>
+              <span className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform"
+                style={{ transform: paraCompartir ? "translateX(20px)" : "translateX(0)" }} />
+            </button>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold" style={{ color: "var(--nt-dark)" }}>Incluir objetivo kcal/macros</p>
+              <p className="text-xs mt-0.5" style={{ color: "var(--nt-soft)" }}>Añade tu objetivo personal</p>
+            </div>
+            <button role="switch" aria-checked={inclObjetivo} onClick={() => setInclObjetivo(v => !v)}
+              className="relative flex-shrink-0 w-11 h-6 rounded-full transition-colors"
+              style={{ background: inclObjetivo ? "var(--nt-mid)" : "var(--nt-line)" }}>
+              <span className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform"
+                style={{ transform: inclObjetivo ? "translateX(20px)" : "translateX(0)" }} />
+            </button>
+          </div>
+          {error && <p className="text-xs text-center" style={{ color: "var(--nt-r)" }}>{error}</p>}
+          <button onClick={exportar} disabled={generando}
+            className="w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+            style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}>
+            <FileDown size={18} />
+            {generando ? "Generando PDF…" : "Descargar PDF"}
+          </button>
+        </div>
       </div>
     </>
   )
