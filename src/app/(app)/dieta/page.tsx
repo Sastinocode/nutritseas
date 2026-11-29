@@ -20,6 +20,8 @@ import { SUPLEMENTOS_MENU, calcCafeinaTotal } from "@/data/suplementos-menu"
 import type { SuplementoMenu } from "@/data/suplementos-menu"
 import { SUPS } from "@/data/suplementos"
 import { useNutriStore } from "@/lib/store"
+import { calcularObjetivo, calcularMacros } from "@/lib/nutricion"
+import type { Macros } from "@/lib/nutricion"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -232,6 +234,31 @@ function TabHoy({
 }) {
   const totales = calcTotales(entradas)
   const cafMg = Math.round(calcCafeinaTotal(entradas))
+  const perfil = useNutriStore((s) => s.perfil)
+
+  // Objetivo: solo si el perfil tiene datos suficientes
+  const perfilCompleto =
+    perfil.peso !== null && perfil.talla !== null && perfil.edad !== null
+  let objetivo: { kcal: number; macros: Macros } | null = null
+  if (perfilCompleto) {
+    const p = {
+      peso: perfil.peso!,
+      talla: perfil.talla!,
+      edad: perfil.edad!,
+      sexo: perfil.sexo,
+      actividad: perfil.actividad,
+    }
+    const obj = calcularObjetivo(p, "mantenimiento")
+    objetivo = { kcal: obj.kcal, macros: calcularMacros(obj.kcal, p.peso, "mantenimiento") }
+  }
+
+  const pct = objetivo ? Math.round((totales.kcal / objetivo.kcal) * 100) : 0
+  const barColor =
+    pct >= 80 && pct <= 115
+      ? "var(--nt-g)"
+      : pct >= 60 && pct <= 130
+        ? "var(--nt-a)"
+        : "var(--nt-r)"
 
   return (
     <div className="pb-32">
@@ -240,19 +267,42 @@ function TabHoy({
         className="mx-4 mt-4 rounded-xl p-4"
         style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
       >
-        <div className="flex items-baseline gap-1 mb-3">
+        {/* Fila kcal */}
+        <div className="flex items-baseline gap-1 mb-1">
           <span className="text-4xl font-bold" style={{ color: "var(--nt-dark)" }}>
             {Math.round(totales.kcal)}
           </span>
           <span className="text-sm" style={{ color: "var(--nt-soft)" }}>
             kcal hoy
           </span>
+          {objetivo && (
+            <span className="ml-auto text-xs" style={{ color: "var(--nt-soft)" }}>
+              / {objetivo.kcal} objetivo
+            </span>
+          )}
         </div>
+
+        {/* Barra de progreso kcal */}
+        {objetivo ? (
+          <div
+            className="mb-3 h-1.5 rounded-full overflow-hidden"
+            style={{ background: "var(--nt-line)" }}
+          >
+            <div
+              className="h-full rounded-full transition-all duration-500"
+              style={{ width: `${Math.min(100, pct)}%`, background: barColor }}
+            />
+          </div>
+        ) : (
+          <div className="mb-3" />
+        )}
+
+        {/* Macros */}
         <div className="flex gap-3">
           {[
-            { label: "P", val: totales.p, c: "var(--nt-g)" },
-            { label: "HC", val: totales.c, c: "var(--nt-a)" },
-            { label: "G", val: totales.g, c: "var(--nt-r)" },
+            { label: "P", val: totales.p, obj: objetivo?.macros.p, c: "var(--nt-g)" },
+            { label: "HC", val: totales.c, obj: objetivo?.macros.h, c: "var(--nt-a)" },
+            { label: "G", val: totales.g, obj: objetivo?.macros.g, c: "var(--nt-r)" },
           ].map((m) => (
             <div
               key={m.label}
@@ -261,9 +311,19 @@ function TabHoy({
             >
               <span className="block text-base font-bold">{Math.round(m.val)}g</span>
               {m.label}
+              {m.obj !== undefined && (
+                <span className="block text-[10px] opacity-60">/{Math.round(m.obj)}g</span>
+              )}
             </div>
           ))}
         </div>
+
+        {/* Nudge si perfil incompleto */}
+        {!objetivo && (
+          <p className="text-xs mt-2 text-center" style={{ color: "var(--nt-soft)" }}>
+            Completa tu perfil en <strong style={{ color: "var(--nt-mid)" }}>Calcular</strong> para ver tu objetivo
+          </p>
+        )}
       </div>
 
       {/* Aviso cafeína */}
