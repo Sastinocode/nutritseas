@@ -2,6 +2,7 @@
 export const dynamic = "force-dynamic"
 
 import { useEffect, useRef, useState } from "react"
+import Link from "next/link"
 import {
   Calendar,
   Utensils,
@@ -12,6 +13,7 @@ import {
   Trash2,
   X,
   ChevronRight,
+  Send,
 } from "lucide-react"
 import { ALIMENTOS } from "@/data/alimentos"
 import type { Alimento } from "@/data/alimentos"
@@ -22,6 +24,9 @@ import { SUPS } from "@/data/suplementos"
 import { useNutriStore } from "@/lib/store"
 import { calcularObjetivo, calcularMacros } from "@/lib/nutricion"
 import type { Macros } from "@/lib/nutricion"
+import { createClient } from "@/lib/supabase/client"
+
+const supabase = createClient()
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -97,7 +102,7 @@ function calcTotales(entradas: EntradaDieta[]) {
 
 // ─── Tabs config ─────────────────────────────────────────────────────────────
 
-type Tab = "hoy" | "semana" | "alimentos" | "escanear" | "resumen"
+type Tab = "hoy" | "semana" | "alimentos" | "escanear" | "resumen" | "entregar"
 
 const TABS = [
   { id: "hoy" as Tab, label: "Hoy", Icon: Utensils },
@@ -105,6 +110,7 @@ const TABS = [
   { id: "alimentos" as Tab, label: "Alimentos", Icon: Leaf },
   { id: "escanear" as Tab, label: "Escanear", Icon: Scan },
   { id: "resumen" as Tab, label: "Resumen", Icon: BarChart2 },
+  { id: "entregar" as Tab, label: "Entregar", Icon: Send },
 ]
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -191,6 +197,7 @@ export default function DietaPage() {
       {tab === "alimentos" && <TabAlimentos />}
       {tab === "escanear" && <TabEscanear />}
       {tab === "resumen" && <TabResumen entradas={entradasHoy} />}
+      {tab === "entregar" && <TabEntregar totalesHoy={calcTotales(entradasHoy)} />}
 
       {/* Floating + button (solo en Hoy) */}
       {tab === "hoy" && (
@@ -771,6 +778,174 @@ function TabResumen({ entradas }: { entradas: EntradaDieta[] }) {
             ))}
           </div>
         </div>
+      )}
+
+      <Disclaimer />
+    </div>
+  )
+}
+
+// ─── Tab Entregar ─────────────────────────────────────────────────────────────
+
+type MenuResumen = { id: string; nombre: string; compartido: string }
+type TareaSimple = { id: string; titulo: string; xp_recompensa: number }
+
+function TabEntregar({ totalesHoy }: { totalesHoy: { kcal: number; p: number; c: number; g: number } }) {
+  const [cargando, setCargando] = useState(true)
+  const [menuActivo, setMenuActivo] = useState<MenuResumen | null>(null)
+  const [tareas, setTareas] = useState<TareaSimple[]>([])
+  const [tareaSelId, setTareaSelId] = useState("")
+  const [enviando, setEnviando] = useState(false)
+  const [exito, setExito] = useState(false)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+
+  useEffect(() => {
+    async function cargar() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) { setCargando(false); return }
+
+      const [{ data: menuData }, { data: tareasData }] = await Promise.all([
+        supabase.from("menus").select("id, nombre, compartido").eq("alumno_id", user.id).eq("activo", true).maybeSingle(),
+        supabase.from("tareas").select("id, titulo, xp_recompensa").order("created_at", { ascending: false }),
+      ])
+
+      setMenuActivo(menuData ?? null)
+      const lista = tareasData ?? []
+      setTareas(lista)
+      if (lista.length > 0) setTareaSelId(lista[0].id)
+      setCargando(false)
+    }
+    cargar()
+  }, [])
+
+  async function entregar() {
+    if (!menuActivo || !tareaSelId) return
+    setEnviando(true)
+    setErrorMsg(null)
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) { setErrorMsg("No autenticado."); setEnviando(false); return }
+
+    const { data: entregaExistente } = await supabase
+      .from("entregas").select("id, estado")
+      .eq("tarea_id", tareaSelId).eq("alumno_id", user.id).maybeSingle()
+
+    if (entregaExistente && (entregaExistente.estado === "enviada" || entregaExistente.estado === "aprobada")) {
+      setErrorMsg("Ya tienes una entrega enviada o aprobada para esta tarea.")
+      setEnviando(false)
+      return
+    }
+
+    const { error: menuErr } = await supabase
+      .from("menus").update({ compartido: "pendiente" }).eq("id", menuActivo.id)
+    if (menuErr) { setErrorMsg("Error: " + menuErr.message); setEnviando(false); return }
+
+    const kcal = Math.round(totalesHoy.kcal)
+    const p = Math.round(totalesHoy.p)
+    const c = Math.round(totalesHoy.c)
+    const g = Math.round(totalesHoy.g)
+    const contenido = `📊 Menú: "${menuActivo.nombre}"\n🔢 Hoy: ${kcal} kcal | P: ${p}g | HC: ${c}g | G: ${g}g\nmenu_id:${menuActivo.id}`
+
+    if (entregaExistente) {
+      await supabase.from("entregas").update({ estado: "enviada", contenido }).eq("id", entregaExistente.id)
+    } else {
+      await supabase.from("entregas").insert({ tarea_id: tareaSelId, alumno_id: user.id, contenido, estado: "enviada" })
+    }
+
+    setMenuActivo((m) => m ? { ...m, compartido: "pendiente" } : m)
+    setExito(true)
+    setEnviando(false)
+  }
+
+  if (cargando) return <div className="p-6 text-sm text-center" style={{ color: "var(--nt-soft)" }}>Cargando…</div>
+
+  const estadoColor = (c: string) =>
+    c === "aprobado" ? "var(--nt-g)" : c === "pendiente" ? "var(--nt-a)" : c === "rechazado" ? "var(--nt-r)" : "var(--nt-soft)"
+  const estadoBg = (c: string) =>
+    c === "aprobado" ? "var(--nt-gbg)" : c === "pendiente" ? "var(--nt-abg)" : c === "rechazado" ? "var(--nt-rbg)" : "var(--nt-bg)"
+  const estadoLabel = (c: string) =>
+    c === "borrador" ? "📝 Borrador" : c === "pendiente" ? "🕐 Pendiente de revisión" : c === "aprobado" ? "✅ Aprobado" : "🔄 Devuelto para revisar"
+
+  return (
+    <div className="pb-24 px-4 pt-4 space-y-4">
+      <h2 className="text-base font-bold" style={{ color: "var(--nt-dark)" }}>Entregar al profe</h2>
+
+      <Link href="/menus" className="flex items-center justify-between p-3 rounded-xl"
+        style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}>
+        <span className="text-sm font-medium" style={{ color: "var(--nt-dark)" }}>📋 Ir al constructor de menús</span>
+        <ChevronRight size={16} style={{ color: "var(--nt-soft)" }} />
+      </Link>
+
+      {!menuActivo ? (
+        <div className="rounded-xl p-5 text-center" style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}>
+          <p className="text-sm" style={{ color: "var(--nt-soft)" }}>
+            Primero crea y activa un menú en el constructor.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="rounded-xl p-4" style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}>
+            <p className="text-xs font-semibold" style={{ color: "var(--nt-soft)" }}>Menú activo</p>
+            <p className="text-sm font-bold mt-0.5" style={{ color: "var(--nt-dark)" }}>{menuActivo.nombre}</p>
+            <div className="mt-1.5 inline-flex px-2 py-0.5 rounded-full text-xs font-semibold"
+              style={{ background: estadoBg(menuActivo.compartido), color: estadoColor(menuActivo.compartido) }}>
+              {estadoLabel(menuActivo.compartido)}
+            </div>
+          </div>
+
+          <div className="rounded-xl p-4" style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}>
+            <p className="text-xs font-semibold mb-2" style={{ color: "var(--nt-soft)" }}>Resumen del día</p>
+            <div className="flex gap-2">
+              {[
+                { label: "Kcal", val: String(Math.round(totalesHoy.kcal)), c: "var(--nt-mid)" },
+                { label: "P", val: `${Math.round(totalesHoy.p)}g`, c: "var(--nt-g)" },
+                { label: "HC", val: `${Math.round(totalesHoy.c)}g`, c: "var(--nt-a)" },
+                { label: "G", val: `${Math.round(totalesHoy.g)}g`, c: "var(--nt-r)" },
+              ].map((m) => (
+                <div key={m.label} className="flex-1 rounded-lg py-2 text-center text-xs"
+                  style={{ background: `color-mix(in srgb, ${m.c} 15%, transparent)`, color: m.c }}>
+                  <span className="block text-sm font-bold">{m.val}</span>
+                  {m.label}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {tareas.length === 0 ? (
+            <p className="text-sm text-center py-4" style={{ color: "var(--nt-soft)" }}>No hay tareas activas de momento.</p>
+          ) : (
+            <div className="rounded-xl p-4 space-y-3" style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}>
+              <label className="block">
+                <span className="text-xs font-semibold" style={{ color: "var(--nt-soft)" }}>Tarea asociada</span>
+                <select value={tareaSelId} onChange={(e) => setTareaSelId(e.target.value)}
+                  className="w-full mt-1 rounded-lg px-3 py-2 text-sm outline-none"
+                  style={{ background: "var(--nt-bg)", color: "var(--nt-dark)", border: "1px solid var(--nt-line)" }}>
+                  {tareas.map((t) => (
+                    <option key={t.id} value={t.id}>{t.titulo} (+{t.xp_recompensa} XP)</option>
+                  ))}
+                </select>
+              </label>
+
+              {exito ? (
+                <div className="rounded-xl px-4 py-3 text-sm font-semibold text-center"
+                  style={{ background: "var(--nt-gbg)", color: "var(--nt-g)" }}>
+                  ✅ Menú enviado al profe para revisión
+                </div>
+              ) : (
+                <button onClick={entregar}
+                  disabled={enviando || menuActivo.compartido === "pendiente" || menuActivo.compartido === "aprobado"}
+                  className="w-full py-3 rounded-xl text-sm font-bold disabled:opacity-50"
+                  style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}>
+                  {enviando ? "Enviando…"
+                    : menuActivo.compartido === "pendiente" ? "Ya enviado (pendiente)"
+                    : menuActivo.compartido === "aprobado" ? "Menú ya aprobado ✓"
+                    : "🚀 Entregar al profe"}
+                </button>
+              )}
+              {errorMsg && <p className="text-xs text-center" style={{ color: "var(--nt-r)" }}>{errorMsg}</p>}
+            </div>
+          )}
+        </>
       )}
 
       <Disclaimer />

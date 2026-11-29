@@ -34,6 +34,14 @@ type LogroDisponible = {
   manual: boolean
 }
 
+type MenuPendiente = {
+  id: string
+  nombre: string
+  alumno_id: string
+  alumno_nombre: string
+  created_at: string
+}
+
 function BarraXP({ xp, nivel }: { xp: number; nivel: number }) {
   const xpEnNivel = xp % 100
   return (
@@ -58,9 +66,11 @@ export default function PanelPage() {
   const [verificando, setVerificando] = useState(true)
   const [alumnos, setAlumnos] = useState<Alumno[]>([])
   const [entregas, setEntregas] = useState<EntregaPendiente[]>([])
+  const [menus, setMenus] = useState<MenuPendiente[]>([])
   const [logros, setLogros] = useState<LogroDisponible[]>([])
   const [procesando, setProcesando] = useState<string | null>(null)
   const [logrosAlumnos, setLogrosAlumnos] = useState<Map<string, string[]>>(new Map())
+  const [devolverState, setDevolverState] = useState<{ menuId: string; comentario: string } | null>(null)
 
   const cargar = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser()
@@ -128,6 +138,23 @@ export default function PanelPage() {
       }))
     )
 
+    // Cargar menús pendientes de revisión
+    const { data: menusData } = await supabase
+      .from("menus")
+      .select("id, nombre, alumno_id, created_at, perfiles(nombre)")
+      .eq("compartido", "pendiente")
+      .order("created_at")
+
+    setMenus(
+      (menusData ?? []).map((m) => ({
+        id: m.id,
+        nombre: m.nombre,
+        alumno_id: m.alumno_id,
+        created_at: m.created_at,
+        alumno_nombre: (m.perfiles as unknown as { nombre: string } | null)?.nombre ?? "Desconocido",
+      }))
+    )
+
     // Cargar logros manuales disponibles
     const { data: logrosData } = await supabase
       .from("logros")
@@ -138,6 +165,43 @@ export default function PanelPage() {
   }, [router])
 
   useEffect(() => { cargar() }, [cargar])
+
+  async function aprobarMenu(menuId: string) {
+    setProcesando(menuId)
+    await supabase.from("menus").update({ compartido: "aprobado" }).eq("id", menuId)
+    const { data: entrega } = await supabase
+      .from("entregas")
+      .select("id, tareas(xp_recompensa)")
+      .like("contenido", `%menu_id:${menuId}%`)
+      .eq("estado", "enviada")
+      .maybeSingle()
+    if (entrega) {
+      const xp = (entrega.tareas as unknown as { xp_recompensa: number } | null)?.xp_recompensa ?? 0
+      await supabase.rpc("fn_aprobar_entrega", { p_entrega_id: entrega.id, p_xp: xp })
+    }
+    await cargar()
+    setProcesando(null)
+  }
+
+  async function devolverMenu(menuId: string, comentario: string) {
+    setProcesando(menuId)
+    await supabase.from("menus").update({ compartido: "rechazado" }).eq("id", menuId)
+    const { data: entrega } = await supabase
+      .from("entregas")
+      .select("id, contenido")
+      .like("contenido", `%menu_id:${menuId}%`)
+      .eq("estado", "enviada")
+      .maybeSingle()
+    if (entrega) {
+      const nuevoContenido = entrega.contenido
+        ? `${entrega.contenido}\n\n💬 Comentario del profe: ${comentario}`
+        : `💬 Comentario del profe: ${comentario}`
+      await supabase.from("entregas").update({ estado: "rechazada", contenido: nuevoContenido }).eq("id", entrega.id)
+    }
+    setDevolverState(null)
+    await cargar()
+    setProcesando(null)
+  }
 
   async function cambiarBloqueo(alumnoId: string, bloquear: boolean) {
     setProcesando(alumnoId)
@@ -187,6 +251,83 @@ export default function PanelPage() {
           {alumnos.length} alumno{alumnos.length !== 1 ? "s" : ""} · {entregas.length} entrega{entregas.length !== 1 ? "s" : ""} pendiente{entregas.length !== 1 ? "s" : ""}
         </p>
       </div>
+
+      {/* Menús para revisar */}
+      {menus.length > 0 && (
+        <section>
+          <h2 className="text-sm font-bold mb-3" style={{ color: "var(--nt-dark)" }}>
+            🍽️ Menús para revisar
+          </h2>
+          <div className="space-y-3">
+            {menus.map((m) => (
+              <div
+                key={m.id}
+                className="rounded-2xl p-4 space-y-3"
+                style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold" style={{ color: "var(--nt-dark)" }}>{m.alumno_nombre}</p>
+                    <p className="text-xs" style={{ color: "var(--nt-soft)" }}>📋 {m.nombre}</p>
+                  </div>
+                  <span className="text-xs" style={{ color: "var(--nt-soft)" }}>
+                    {new Date(m.created_at).toLocaleDateString("es-ES")}
+                  </span>
+                </div>
+
+                {devolverState?.menuId === m.id ? (
+                  <div className="space-y-2">
+                    <textarea
+                      value={devolverState.comentario}
+                      onChange={(e) => setDevolverState({ menuId: m.id, comentario: e.target.value })}
+                      placeholder="Escribe un comentario para el alumno…"
+                      rows={3}
+                      className="w-full rounded-xl px-3 py-2 text-sm outline-none resize-none"
+                      style={{ background: "var(--nt-bg)", color: "var(--nt-dark)", border: "1px solid var(--nt-line)" }}
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => devolverMenu(m.id, devolverState.comentario)}
+                        disabled={procesando === m.id || !devolverState.comentario.trim()}
+                        className="flex-1 py-2 rounded-xl text-sm font-semibold disabled:opacity-50"
+                        style={{ background: "var(--nt-abg)", color: "var(--nt-a)" }}
+                      >
+                        {procesando === m.id ? "Enviando…" : "🔄 Confirmar devolución"}
+                      </button>
+                      <button
+                        onClick={() => setDevolverState(null)}
+                        className="px-4 py-2 rounded-xl text-sm"
+                        style={{ background: "var(--nt-bg)", color: "var(--nt-soft)", border: "1px solid var(--nt-line)" }}
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => aprobarMenu(m.id)}
+                      disabled={procesando === m.id}
+                      className="flex-1 py-2 rounded-xl text-sm font-semibold disabled:opacity-50"
+                      style={{ background: "var(--nt-gbg)", color: "var(--nt-g)" }}
+                    >
+                      ✅ Aprobar
+                    </button>
+                    <button
+                      onClick={() => setDevolverState({ menuId: m.id, comentario: "" })}
+                      disabled={procesando === m.id}
+                      className="flex-1 py-2 rounded-xl text-sm font-semibold disabled:opacity-50"
+                      style={{ background: "var(--nt-rbg)", color: "var(--nt-r)" }}
+                    >
+                      🔄 Devolver
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Entregas pendientes */}
       {entregas.length > 0 && (

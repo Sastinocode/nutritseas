@@ -11,7 +11,7 @@ const NAV_BASE = [
   { href: "/",            label: "Inicio",       Icon: Home            },
   { href: "/aprende",     label: "Aprende",      Icon: BookOpen        },
   { href: "/menus",       label: "Menús",        Icon: UtensilsCrossed },
-  { href: "/dieta",       label: "Dieta",        Icon: Salad           },
+  { href: "/dieta",       label: "Mi dieta",     Icon: Salad           },
   { href: "/suplementos",  label: "Suplementos",  Icon: FlaskConical    },
   { href: "/laboratorio",  label: "Laboratorio",  Icon: Microscope      },
   { href: "/retos",        label: "Retos",        Icon: Trophy          },
