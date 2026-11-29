@@ -255,6 +255,7 @@ export default function EstacionesPage() {
   const [lastOpcion, setLastOpcion] = useState<Opcion | null>(null)
   const [xpGanado, setXpGanado] = useState(0)
   const [enviandoXP, setEnviandoXP] = useState(false)
+  const [avisoXP, setAvisoXP] = useState<string | null>(null)
 
   const totalEstaciones = retoData.estaciones.length
   const estacion = retoData.estaciones[stationIdx]
@@ -265,6 +266,7 @@ export default function EstacionesPage() {
     promedio >= 65 ? "bien" : promedio >= 40 ? "cansado" : "agotado"
 
   function reiniciar() {
+    setAvisoXP(null)
     setGameState("intro")
     setStationIdx(0)
     setBars(STATUS_INICIAL)
@@ -296,7 +298,8 @@ export default function EstacionesPage() {
       setEnviandoXP(true)
       try {
         const supabase = createClient()
-        await supabase.rpc("fn_sumar_xp", { p_xp: xp })
+        const { data: result } = await supabase.rpc("fn_sumar_xp", { p_xp: xp, p_fuente: "estaciones" })
+        if (result?.ok === false) setAvisoXP(result.msg as string)
       } finally {
         setEnviandoXP(false)
       }
@@ -527,6 +530,9 @@ export default function EstacionesPage() {
         <p className="text-4xl font-black mt-1" style={{ color: "var(--nt-mid)" }}>
           {enviandoXP ? "…" : `+${xpGanado}`}
         </p>
+        {avisoXP && (
+          <p className="text-xs mt-2" style={{ color: "var(--nt-soft)" }}>ℹ️ {avisoXP}</p>
+        )}
       </div>
 
       <div

@@ -27,6 +27,7 @@ export function ModoReto() {
   const [xpGanado, setXpGanado]   = useState<number | null>(null)
   const [yaEnviado, setYaEnviado] = useState(false)
   const [userId, setUserId]       = useState<string | null>(null)
+  const [avisoXP, setAvisoXP]     = useState<string | null>(null)
 
   useEffect(() => {
     const sb = createClient()
@@ -61,11 +62,14 @@ export function ModoReto() {
   async function enviar() {
     if (seleccion.size < 2 || yaEnviado || submitting) return
     setSubmitting(true)
-    const { error } = await createClient().rpc("fn_sumar_xp", { p_xp: XP_MENU })
-    if (!error && userId) {
+    const { data: result } = await createClient().rpc("fn_sumar_xp", { p_xp: XP_MENU, p_fuente: "menu_reto" })
+    if (result?.ok && userId) {
       try { localStorage.setItem(`nt_menu_reto_${userId}`, hoyStr()) } catch {}
       setYaEnviado(true)
       setXpGanado(XP_MENU)
+    } else if (result?.ok === false) {
+      setYaEnviado(true)
+      setAvisoXP(result.msg as string)
     }
     setSubmitting(false)
   }
@@ -103,6 +107,9 @@ export function ModoReto() {
           <p className="font-bold" style={{ color: "var(--nt-g)" }}>+{xpGanado} XP ganados</p>
           <p className="text-xs mt-1" style={{ color: "var(--nt-soft)" }}>Vuelve mañana para el siguiente reto</p>
         </div>
+      )}
+      {avisoXP && (
+        <p className="text-xs text-center" style={{ color: "var(--nt-soft)" }}>ℹ️ {avisoXP}</p>
       )}
 
       {/* Ya enviado hoy */}

@@ -28,10 +28,12 @@ function BarraPregunta({ actual, total }: { actual: number; total: number }) {
 function PantallaFinal({
   respuestas,
   xpGanado,
+  avisoXP,
   onReiniciar,
 }: {
   respuestas: Respuesta[]
   xpGanado: number
+  avisoXP?: string
   onReiniciar: () => void
 }) {
   const correctas = respuestas.filter((r) => r.correcta).length
@@ -64,6 +66,9 @@ function PantallaFinal({
           <p className="text-xs" style={{ color: "var(--nt-g)" }}>
             🏅 Incluye bonus de quiz perfecto
           </p>
+        )}
+        {avisoXP && (
+          <p className="text-xs mt-1" style={{ color: "var(--nt-soft)" }}>ℹ️ {avisoXP}</p>
         )}
       </div>
 
@@ -194,6 +199,7 @@ export default function RetosPage() {
   const [seleccion, setSeleccion] = useState<number | null>(null)
   const [respuestas, setRespuestas] = useState<Respuesta[]>([])
   const [xpGanado, setXpGanado] = useState(0)
+  const [avisoXP, setAvisoXP] = useState<string | undefined>(undefined)
   const [yaJugado, setYaJugado] = useState<number | null>(null) // mejor puntuación previa
 
   const supabase = createClient()
@@ -219,6 +225,7 @@ export default function RetosPage() {
     setSeleccion(null)
     setRespuestas([])
     setXpGanado(0)
+    setAvisoXP(undefined)
     setEstado("playing")
   }
 
@@ -252,7 +259,8 @@ export default function RetosPage() {
 
       // Sumar XP
       if (xp > 0) {
-        await supabase.rpc("fn_sumar_xp", { p_xp: xp })
+        const { data: result } = await supabase.rpc("fn_sumar_xp", { p_xp: xp, p_fuente: "quiz" })
+        if (result?.ok === false) setAvisoXP(result.msg as string)
       }
 
       // Buscar juego quiz
@@ -416,6 +424,7 @@ export default function RetosPage() {
         <PantallaFinal
           respuestas={respuestas}
           xpGanado={xpGanado}
+          avisoXP={avisoXP}
           onReiniciar={iniciar}
         />
       )}

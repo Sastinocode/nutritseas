@@ -98,14 +98,34 @@ export default function JardinPage() {
   const [regando, setRegando] = useState(false)
   const [regadoHoy, setRegadoHoy] = useState(false)
   const [montado, setMontado] = useState(false)
+  const [avisoXP, setAvisoXP] = useState<string | null>(null)
 
   const supabase = createClient()
 
   useEffect(() => {
     const data = cargarJardin()
     setJardinData(data)
-    setRegadoHoy(data.riegos.includes(getFechaHoy()))
     setMontado(true)
+    async function checkRiegoServidor() {
+      const hoy = getFechaHoy()
+      const { data: logs } = await supabase
+        .from("xp_log")
+        .select("id")
+        .eq("fuente", "jardin")
+        .gte("created_at", hoy + "T00:00:00.000Z")
+        .limit(1)
+      if (logs && logs.length > 0) {
+        setRegadoHoy(true)
+        if (!data.riegos.includes(hoy)) {
+          const nueva: JardinData = { riegos: [...data.riegos, hoy] }
+          guardarJardin(nueva)
+          setJardinData(nueva)
+        }
+      } else {
+        setRegadoHoy(data.riegos.includes(hoy))
+      }
+    }
+    checkRiegoServidor()
   }, [])
 
   const nivel = getNivel(jardinData.riegos.length)
@@ -114,18 +134,23 @@ export default function JardinPage() {
   const info = NIVEL_INFO[nivel]
 
   const regar = useCallback(async () => {
-    if (jardinData.riegos.includes(getFechaHoy()) || regando) return
+    if (regadoHoy || regando) return
     setRegando(true)
-    const nuevosRiegos = [...jardinData.riegos, getFechaHoy()]
-    const nuevaData: JardinData = { riegos: nuevosRiegos }
-    guardarJardin(nuevaData)
-    setJardinData(nuevaData)
-    setRegadoHoy(true)
     try {
-      await supabase.rpc("fn_sumar_xp", { p_xp: 10 })
+      const { data: result } = await supabase.rpc("fn_sumar_xp", { p_xp: 10, p_fuente: "jardin" })
+      if (result?.ok) {
+        const hoy = getFechaHoy()
+        const nuevaData: JardinData = { riegos: [...jardinData.riegos, hoy] }
+        guardarJardin(nuevaData)
+        setJardinData(nuevaData)
+        setRegadoHoy(true)
+      } else if (result) {
+        setAvisoXP(result.msg as string)
+        if (result.msg === "Ya has regado hoy") setRegadoHoy(true)
+      }
     } catch {}
     setRegando(false)
-  }, [jardinData.riegos, regando, supabase])
+  }, [jardinData.riegos, regadoHoy, regando, supabase])
 
   if (!montado) return null
 
@@ -179,22 +204,27 @@ export default function JardinPage() {
       </div>
 
       {/* Botón regar */}
-      <button
-        onClick={regar}
-        disabled={regadoHoy || regando}
-        className="w-full py-4 rounded-2xl font-bold text-base transition-all"
-        style={{
-          background: regadoHoy ? "var(--nt-line)" : "var(--nt-g)",
-          color: regadoHoy ? "var(--nt-soft)" : "#fff",
-          cursor: regadoHoy ? "not-allowed" : "pointer",
-        }}
-      >
-        {regando
-          ? "Regando…"
-          : regadoHoy
-          ? "✅ Regado hoy · Vuelve mañana"
-          : "🌧️ Regar jardín hoy · +10 XP"}
-      </button>
+      <div>
+        <button
+          onClick={regar}
+          disabled={regadoHoy || regando}
+          className="w-full py-4 rounded-2xl font-bold text-base transition-all"
+          style={{
+            background: regadoHoy ? "var(--nt-line)" : "var(--nt-g)",
+            color: regadoHoy ? "var(--nt-soft)" : "#fff",
+            cursor: regadoHoy ? "not-allowed" : "pointer",
+          }}
+        >
+          {regando
+            ? "Regando…"
+            : regadoHoy
+            ? "✅ Regado hoy · Vuelve mañana"
+            : "🌧️ Regar jardín hoy · +10 XP"}
+        </button>
+        {avisoXP && (
+          <p className="text-xs mt-2 text-center" style={{ color: "var(--nt-soft)" }}>ℹ️ {avisoXP}</p>
+        )}
+      </div>
 
       {/* Grid de parcelas */}
       <div className="grid grid-cols-2 gap-3">
