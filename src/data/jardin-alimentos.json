@@ -1,0 +1,85 @@
+{
+  "_nota": "Grupos del jardín de los alimentos. Info nutricional orientativa para deportistas adultos.",
+  "grupos": [
+    {
+      "id": "verduras",
+      "nombre": "Verduras",
+      "emoji": "🥦",
+      "subtitulo": "Vitaminas y fibra",
+      "raciones_dia": "5+ raciones",
+      "funcion": "Vitaminas, minerales, fibra y antioxidantes imprescindibles para la recuperación muscular y el sistema inmune.",
+      "ejemplos": ["Brócoli", "Espinacas", "Pimiento", "Tomate", "Zanahoria"],
+      "tip_deportista": "Las verduras verdes contienen nitratos naturales que mejoran la oxigenación muscular y el rendimiento aeróbico."
+    },
+    {
+      "id": "frutas",
+      "nombre": "Frutas",
+      "emoji": "🍎",
+      "subtitulo": "Energía natural",
+      "raciones_dia": "3-5 raciones",
+      "funcion": "Fructosa de absorción media, vitaminas y fibra. Perfectas antes o después del entrenamiento por su azúcar natural.",
+      "ejemplos": ["Plátano", "Manzana", "Naranja", "Uvas", "Kiwi"],
+      "tip_deportista": "El plátano antes de entrenar aporta potasio, que previene calambres, y energía de calidad de fácil digestión."
+    },
+    {
+      "id": "cereales",
+      "nombre": "Cereales",
+      "emoji": "🌾",
+      "subtitulo": "El combustible principal",
+      "raciones_dia": "4-6 raciones",
+      "funcion": "Hidratos de carbono complejos: el combustible principal para el deporte de resistencia y la carga de glucógeno muscular.",
+      "ejemplos": ["Arroz integral", "Avena", "Pan integral", "Pasta", "Quinoa"],
+      "tip_deportista": "Carga de carbohidratos 2-3 días antes de competición para maximizar las reservas de glucógeno y rendir más."
+    },
+    {
+      "id": "proteinas",
+      "nombre": "Proteínas",
+      "emoji": "🥩",
+      "subtitulo": "Músculo y recuperación",
+      "raciones_dia": "2-4 raciones",
+      "funcion": "Aminoácidos esenciales para la síntesis y reparación muscular. Clave después del ejercicio de fuerza.",
+      "ejemplos": ["Pollo", "Salmón", "Huevos", "Atún", "Tofu"],
+      "tip_deportista": "Consume proteína dentro de los 30-60 min tras entrenar ('ventana anabólica') para optimizar la recuperación muscular."
+    },
+    {
+      "id": "lacteos",
+      "nombre": "Lácteos",
+      "emoji": "🥛",
+      "subtitulo": "Calcio y proteínas",
+      "raciones_dia": "2-3 raciones",
+      "funcion": "Calcio para los huesos, proteína de alta calidad (caseína y whey) y lactosa de fácil absorción.",
+      "ejemplos": ["Yogur natural", "Leche", "Queso fresco", "Requesón", "Kéfir"],
+      "tip_deportista": "El yogur griego tiene el doble de proteína que el normal y probióticos que mejoran la digestión y el sistema inmune."
+    },
+    {
+      "id": "legumbres",
+      "nombre": "Legumbres",
+      "emoji": "🫘",
+      "subtitulo": "Proteína vegetal",
+      "raciones_dia": "3-4 veces/semana",
+      "funcion": "Proteína vegetal con fibra, hierro y vitaminas del grupo B. Combinadas con cereales, proteína casi completa.",
+      "ejemplos": ["Lentejas", "Garbanzos", "Alubias negras", "Edamame", "Soja"],
+      "tip_deportista": "Lentejas + arroz = proteína completa con todos los aminoácidos esenciales. Ideal para deportistas vegetarianos."
+    },
+    {
+      "id": "grasas",
+      "nombre": "Grasas sanas",
+      "emoji": "🥑",
+      "subtitulo": "Omega-3 y vitaminas",
+      "raciones_dia": "3-5 raciones",
+      "funcion": "Ácidos grasos omega-3, vitaminas liposolubles (A, D, E, K) y energía de larga duración para deportes de ultra-resistencia.",
+      "ejemplos": ["Aguacate", "Nueces", "Almendras", "Aceite de oliva", "Semillas de chía"],
+      "tip_deportista": "El omega-3 del pescado azul reduce la inflamación muscular y mejora la recuperación. Incluye sardinas o salmón 2-3 veces/semana."
+    },
+    {
+      "id": "agua",
+      "nombre": "Hidratación",
+      "emoji": "💧",
+      "subtitulo": "El nutriente olvidado",
+      "raciones_dia": "2-3 L/día",
+      "funcion": "Regula la temperatura corporal, transporta nutrientes, elimina desechos metabólicos y lubrica las articulaciones.",
+      "ejemplos": ["Agua", "Infusiones sin azúcar", "Agua de coco", "Bebidas isotónicas (si >60 min)"],
+      "tip_deportista": "Una pérdida del 2% de tu peso en agua reduce el rendimiento hasta un 20%. ¡Hidrátate antes de tener sed!"
+    }
+  ]
+}

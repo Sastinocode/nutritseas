@@ -31,6 +31,8 @@ Desplegada en Vercel: `nutritseas.vercel.app`. Supabase proyecto: `ifdjhwprhqwow
 /(app)/laboratorio         → Laboratorio: alimentos propios + creación de platos (4 pestañas)
 /(app)/retos/laboratorio   → Reto del laboratorio: Modo Reto con platos aprobados (mismo componente que /menus)
 /(app)/plato               → Mi plato: visualización de plato por sectores + pirámide nutricional (Fase 7)
+/(app)/retos/estaciones    → Juego «Reto de las 8 estaciones»: dale de comer al deportista (Fase 7)
+/(app)/jardin              → Jardín de los alimentos: 8 grupos, crece al regar cada día (Fase 7)
 ```
 
 Todas las rutas `/(app)/*` están protegidas por `NavShell` (Server Component): redirige a `/auth` si no hay sesión, muestra pantalla de bloqueo si `estado='bloqueado'`.
