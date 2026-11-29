@@ -16,12 +16,17 @@ import {
 import { ALIMENTOS } from "@/data/alimentos"
 import type { Alimento } from "@/data/alimentos"
 import { calcNutri } from "@/lib/constructor"
+import { SUPLEMENTOS_MENU, calcCafeinaTotal } from "@/data/suplementos-menu"
+import type { SuplementoMenu } from "@/data/suplementos-menu"
+import { SUPS } from "@/data/suplementos"
+import { useNutriStore } from "@/lib/store"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 interface EntradaDieta {
   id: string
   alimentoId: string
+  suplementoId?: string
   gramos: number
 }
 type DiarioDieta = Record<string, EntradaDieta[]>
@@ -65,13 +70,27 @@ function ultimas7Fechas(): string[] {
 // ─── Cálculos ────────────────────────────────────────────────────────────────
 
 function calcTotales(entradas: EntradaDieta[]) {
-  const items = entradas.flatMap((e) => {
-    const a = ALIMENTOS.find((x) => x.id === e.alimentoId)
-    return a ? [{ alimento: a, gramos: e.gramos }] : []
-  })
-  if (items.length === 0) return { kcal: 0, p: 0, c: 0, g: 0 }
+  const items = entradas
+    .filter((e) => !e.suplementoId && e.alimentoId)
+    .flatMap((e) => {
+      const a = ALIMENTOS.find((x) => x.id === e.alimentoId)
+      return a ? [{ alimento: a, gramos: e.gramos }] : []
+    })
+
+  let supKcal = 0, supP = 0, supC = 0, supG = 0
+  for (const e of entradas.filter((e) => e.suplementoId)) {
+    const s = SUPLEMENTOS_MENU.find((x) => x.id === e.suplementoId)
+    if (!s) continue
+    const factor = e.gramos / 100
+    supKcal += s.kcal * factor
+    supP += s.p * factor
+    supC += s.c * factor
+    supG += s.g * factor
+  }
+
+  if (items.length === 0) return { kcal: supKcal, p: supP, c: supC, g: supG }
   const t = calcNutri(items)
-  return { kcal: t.kcal, p: t.p, c: t.c, g: t.g }
+  return { kcal: t.kcal + supKcal, p: t.p + supP, c: t.c + supC, g: t.g + supG }
 }
 
 // ─── Tabs config ─────────────────────────────────────────────────────────────
@@ -92,6 +111,8 @@ export default function DietaPage() {
   const [tab, setTab] = useState<Tab>("hoy")
   const [diario, setDiario] = useState<DiarioDieta>({})
   const [bottomSheet, setBottomSheet] = useState(false)
+  const perfil = useNutriStore((s) => s.perfil)
+  const esMenor = perfil.edad !== null && perfil.edad < 18
 
   useEffect(() => {
     setDiario(leerDiario())
@@ -104,6 +125,18 @@ export default function DietaPage() {
     const nueva: EntradaDieta = {
       id: crypto.randomUUID(),
       alimentoId,
+      gramos,
+    }
+    const updated = { ...diario, [hoy]: [...entradasHoy, nueva] }
+    setDiario(updated)
+    guardarDiario(updated)
+  }
+
+  function addSuplemento(suplementoId: string, gramos: number) {
+    const nueva: EntradaDieta = {
+      id: crypto.randomUUID(),
+      alimentoId: "",
+      suplementoId,
       gramos,
     }
     const updated = { ...diario, [hoy]: [...entradasHoy, nueva] }
@@ -177,6 +210,11 @@ export default function DietaPage() {
             addEntrada(alimentoId, gramos)
             setBottomSheet(false)
           }}
+          onAddSuplemento={(suplementoId, gramos) => {
+            addSuplemento(suplementoId, gramos)
+            setBottomSheet(false)
+          }}
+          esMenor={esMenor}
         />
       )}
     </div>
@@ -193,6 +231,7 @@ function TabHoy({
   onDelete: (id: string) => void
 }) {
   const totales = calcTotales(entradas)
+  const cafMg = Math.round(calcCafeinaTotal(entradas))
 
   return (
     <div className="pb-32">
@@ -227,6 +266,26 @@ function TabHoy({
         </div>
       </div>
 
+      {/* Aviso cafeína */}
+      {cafMg >= 300 && (
+        <div
+          className="mx-4 mt-3 rounded-xl px-4 py-3"
+          style={{
+            background: cafMg >= 400 ? "var(--nt-rbg)" : "var(--nt-abg)",
+            border: `1px solid ${cafMg >= 400 ? "var(--nt-r)" : "var(--nt-a)"}`,
+          }}
+        >
+          <p className="text-sm font-semibold" style={{ color: cafMg >= 400 ? "var(--nt-r)" : "var(--nt-a)" }}>
+            ☕ {cafMg} mg de cafeína hoy
+          </p>
+          <p className="text-xs mt-1" style={{ color: "var(--nt-dark)" }}>
+            {cafMg >= 400
+              ? "Has alcanzado el límite de referencia para adultos (400 mg/día). Evita más cafeína."
+              : "Estás cerca del límite de referencia para adultos (400 mg/día)."}
+          </p>
+        </div>
+      )}
+
       {/* Lista o estado vacío */}
       {entradas.length === 0 ? (
         <div className="mt-10 flex flex-col items-center gap-3 px-6">
@@ -258,10 +317,22 @@ function EntradaRow({
   entrada: EntradaDieta
   onDelete: () => void
 }) {
-  const alimento = ALIMENTOS.find((a) => a.id === entrada.alimentoId)
-  if (!alimento) return null
+  const suplemento = entrada.suplementoId
+    ? SUPLEMENTOS_MENU.find((s) => s.id === entrada.suplementoId)
+    : null
+  const alimento = !suplemento ? ALIMENTOS.find((a) => a.id === entrada.alimentoId) : null
+  if (!suplemento && !alimento) return null
 
-  const kcal = Math.round((alimento.kcal * entrada.gramos) / 100)
+  const kcal = suplemento
+    ? Math.round((suplemento.kcal * entrada.gramos) / 100)
+    : Math.round((alimento!.kcal * entrada.gramos) / 100)
+
+  const emoji = suplemento ? suplemento.emoji : alimento!.emoji
+  const nombre = suplemento ? suplemento.nombre : alimento!.nombre
+  const cantidad = suplemento
+    ? `${entrada.gramos} ${suplemento.unidad}`
+    : `${entrada.gramos} g`
+
   const [offset, setOffset] = useState(0)
   const startX = useRef(0)
   const dragging = useRef(false)
@@ -313,13 +384,13 @@ function EntradaRow({
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
       >
-        <span className="text-2xl">{alimento.emoji}</span>
+        <span className="text-2xl">{emoji}</span>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium truncate" style={{ color: "var(--nt-dark)" }}>
-            {alimento.nombre}
+            {nombre}
           </p>
           <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
-            {entrada.gramos} g
+            {cantidad}
           </p>
         </div>
         <span className="text-sm font-semibold" style={{ color: "var(--nt-mid)" }}>
@@ -650,17 +721,24 @@ function TabResumen({ entradas }: { entradas: EntradaDieta[] }) {
 // ─── Bottom Sheet ─────────────────────────────────────────────────────────────
 
 type SheetStep = "buscar" | "gramos"
+type SheetTipo = "alimento" | "suplemento"
 
 function BottomSheetAlimento({
   onClose,
   onAdd,
+  onAddSuplemento,
+  esMenor,
 }: {
   onClose: () => void
   onAdd: (alimentoId: string, gramos: number) => void
+  onAddSuplemento: (suplementoId: string, gramos: number) => void
+  esMenor: boolean
 }) {
   const [step, setStep] = useState<SheetStep>("buscar")
+  const [tipo, setTipo] = useState<SheetTipo>("alimento")
   const [query, setQuery] = useState("")
   const [seleccionado, setSeleccionado] = useState<Alimento | null>(null)
+  const [selSuplemento, setSelSuplemento] = useState<SuplementoMenu | null>(null)
   const [gramos, setGramos] = useState("")
 
   const resultados =
@@ -670,23 +748,56 @@ function BottomSheetAlimento({
         ).slice(0, 25)
       : ALIMENTOS.slice(0, 25)
 
+  const supsDisponibles = SUPLEMENTOS_MENU
+
   function elegir(a: Alimento) {
     setSeleccionado(a)
     setGramos(String(a.porcion))
     setStep("gramos")
   }
 
-  function confirmar() {
-    if (!seleccionado) return
-    const g = parseInt(gramos, 10)
-    if (!g || g <= 0) return
-    onAdd(seleccionado.id, g)
+  function elegirSup(s: SuplementoMenu) {
+    if (s.semaforo === "r") return
+    setSelSuplemento(s)
+    setGramos(String(s.gramos))
+    setStep("gramos")
   }
 
-  const kcalPreview =
-    seleccionado && gramos
-      ? Math.round((seleccionado.kcal * parseInt(gramos || "0", 10)) / 100)
-      : 0
+  function volver() {
+    setStep("buscar")
+    setSeleccionado(null)
+    setSelSuplemento(null)
+    setGramos("")
+  }
+
+  function confirmar() {
+    const g = parseInt(gramos, 10)
+    if (!g || g <= 0) return
+    if (tipo === "alimento" && seleccionado) {
+      onAdd(seleccionado.id, g)
+    } else if (tipo === "suplemento" && selSuplemento) {
+      onAddSuplemento(selSuplemento.id, g)
+    }
+  }
+
+  const kcalPreview = (() => {
+    const g = parseInt(gramos || "0", 10)
+    if (!g) return 0
+    if (tipo === "alimento" && seleccionado) return Math.round((seleccionado.kcal * g) / 100)
+    if (tipo === "suplemento" && selSuplemento) return Math.round((selSuplemento.kcal * g) / 100)
+    return 0
+  })()
+
+  const semColorMap: Record<string, string> = {
+    g: "var(--nt-g)",
+    a: "var(--nt-a)",
+    r: "var(--nt-r)",
+  }
+  const semLabelMap: Record<string, string> = {
+    g: "Verde",
+    a: "Ámbar",
+    r: "Rojo",
+  }
 
   return (
     <>
@@ -718,97 +829,189 @@ function BottomSheetAlimento({
                 className="flex-1 font-bold text-base"
                 style={{ color: "var(--nt-dark)" }}
               >
-                Añadir alimento
+                Añadir al diario
               </h3>
               <button onClick={onClose} aria-label="Cerrar">
                 <X size={22} style={{ color: "var(--nt-soft)" }} />
               </button>
             </div>
 
-            {/* Buscador */}
-            <div className="px-4 pb-3 shrink-0">
-              <input
-                type="text"
-                placeholder="Buscar alimento…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                autoFocus
-                className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-                style={{
-                  background: "var(--nt-bg)",
-                  border: "1px solid var(--nt-line)",
-                  color: "var(--nt-dark)",
-                }}
-              />
-              {query.length > 0 && query.length < 2 && (
-                <p className="text-xs mt-1 px-1" style={{ color: "var(--nt-soft)" }}>
-                  Escribe al menos 2 letras para buscar
-                </p>
-              )}
-            </div>
-
-            {/* Lista */}
-            <div className="overflow-y-auto flex-1">
-              {resultados.map((a) => (
+            {/* Tab switcher */}
+            <div className="flex px-4 pb-3 gap-2 shrink-0">
+              {(["alimento", "suplemento"] as SheetTipo[]).map((t) => (
                 <button
-                  key={a.id}
-                  onClick={() => elegir(a)}
-                  className="w-full flex items-center gap-3 px-4 py-3 border-b text-left"
-                  style={{ borderColor: "var(--nt-line)" }}
+                  key={t}
+                  onClick={() => setTipo(t)}
+                  className="flex-1 py-2 rounded-lg text-xs font-semibold"
+                  style={{
+                    background: tipo === t ? "var(--nt-mid)" : "var(--nt-bg)",
+                    color: tipo === t ? "var(--nt-bg)" : "var(--nt-soft)",
+                    border: "1px solid var(--nt-line)",
+                  }}
                 >
-                  <span className="text-2xl">{a.emoji}</span>
-                  <div className="flex-1 min-w-0">
-                    <p
-                      className="text-sm font-medium truncate"
-                      style={{ color: "var(--nt-dark)" }}
-                    >
-                      {a.nombre}
-                    </p>
-                    <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
-                      {a.kcal} kcal/100g
-                    </p>
-                  </div>
-                  <ChevronRight size={16} style={{ color: "var(--nt-soft)" }} />
+                  {t === "alimento" ? "🍎 Alimentos" : "💊 Suplementos"}
                 </button>
               ))}
             </div>
+
+            {tipo === "alimento" ? (
+              <>
+                {/* Buscador */}
+                <div className="px-4 pb-3 shrink-0">
+                  <input
+                    type="text"
+                    placeholder="Buscar alimento…"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    autoFocus
+                    className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
+                    style={{
+                      background: "var(--nt-bg)",
+                      border: "1px solid var(--nt-line)",
+                      color: "var(--nt-dark)",
+                    }}
+                  />
+                  {query.length > 0 && query.length < 2 && (
+                    <p className="text-xs mt-1 px-1" style={{ color: "var(--nt-soft)" }}>
+                      Escribe al menos 2 letras para buscar
+                    </p>
+                  )}
+                </div>
+                {/* Lista alimentos */}
+                <div className="overflow-y-auto flex-1">
+                  {resultados.map((a) => (
+                    <button
+                      key={a.id}
+                      onClick={() => elegir(a)}
+                      className="w-full flex items-center gap-3 px-4 py-3 border-b text-left"
+                      style={{ borderColor: "var(--nt-line)" }}
+                    >
+                      <span className="text-2xl">{a.emoji}</span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate" style={{ color: "var(--nt-dark)" }}>
+                          {a.nombre}
+                        </p>
+                        <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
+                          {a.kcal} kcal/100g
+                        </p>
+                      </div>
+                      <ChevronRight size={16} style={{ color: "var(--nt-soft)" }} />
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              /* Lista suplementos */
+              <div className="overflow-y-auto flex-1">
+                {esMenor ? (
+                  <div className="mx-4 my-4 rounded-xl p-4" style={{ background: "var(--nt-rbg)", border: "1px solid var(--nt-r)" }}>
+                    <p className="text-sm font-bold mb-2" style={{ color: "var(--nt-r)" }}>
+                      🛑 Suplementos no disponibles para menores de 18 años
+                    </p>
+                    <p className="text-xs mb-3" style={{ color: "var(--nt-dark)" }}>
+                      Los suplementos no están recomendados para menores de edad. Tu cuerpo aún está en desarrollo y puede obtener todos los nutrientes necesarios de la alimentación.
+                    </p>
+                    <div className="rounded-lg p-3" style={{ background: "var(--nt-gbg)", border: "1px solid var(--nt-g)" }}>
+                      <p className="text-xs font-semibold" style={{ color: "var(--nt-g)" }}>
+                        ✅ Alternativa con comida real
+                      </p>
+                      <p className="text-xs mt-1" style={{ color: "var(--nt-dark)" }}>
+                        Proteínas → huevos, yogur griego, legumbres, pollo · Energía → arroz, plátano, pan integral
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  supsDisponibles.map((s) => {
+                    const supInfo = SUPS.find((x) => x.id === s.supId)
+                    const esRojo = s.semaforo === "r"
+                    return (
+                      <div
+                        key={s.id}
+                        onClick={() => !esRojo && elegirSup(s)}
+                        className="flex items-start gap-3 px-4 py-3 border-b"
+                        style={{
+                          borderColor: "var(--nt-line)",
+                          opacity: esRojo ? 0.6 : 1,
+                          cursor: esRojo ? "default" : "pointer",
+                        }}
+                      >
+                        <span className="text-2xl shrink-0">{s.emoji}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <p className="text-sm font-medium" style={{ color: "var(--nt-dark)" }}>
+                              {s.nombre}
+                            </p>
+                            <span
+                              className="text-[10px] font-bold px-1.5 py-0.5 rounded"
+                              style={{
+                                background: `color-mix(in srgb, ${semColorMap[s.semaforo]} 15%, transparent)`,
+                                color: semColorMap[s.semaforo],
+                              }}
+                            >
+                              {semLabelMap[s.semaforo]}
+                            </span>
+                            {esRojo && (
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded" style={{ background: "var(--nt-rbg)", color: "var(--nt-r)" }}>
+                                No recomendado
+                              </span>
+                            )}
+                          </div>
+                          {esRojo && supInfo?.c && (
+                            <p className="text-xs mt-1" style={{ color: "var(--nt-r)" }}>
+                              {supInfo.c}
+                            </p>
+                          )}
+                          {!esRojo && supInfo?.f && (
+                            <p className="text-xs mt-1" style={{ color: "var(--nt-soft)" }}>
+                              🥗 {supInfo.f}
+                            </p>
+                          )}
+                        </div>
+                        {!esRojo && <ChevronRight size={16} style={{ color: "var(--nt-soft)" }} className="shrink-0 mt-1" />}
+                      </div>
+                    )
+                  })
+                )}
+              </div>
+            )}
           </>
         ) : (
           <>
             {/* Header gramos */}
             <div className="flex items-center px-4 py-2 shrink-0">
-              <button
-                onClick={() => setStep("buscar")}
-                className="mr-3"
-                aria-label="Volver"
-              >
-                <ChevronRight
-                  size={22}
-                  className="rotate-180"
-                  style={{ color: "var(--nt-soft)" }}
-                />
+              <button onClick={volver} className="mr-3" aria-label="Volver">
+                <ChevronRight size={22} className="rotate-180" style={{ color: "var(--nt-soft)" }} />
               </button>
-              <h3
-                className="flex-1 font-bold text-base truncate"
-                style={{ color: "var(--nt-dark)" }}
-              >
-                {seleccionado?.nombre}
+              <h3 className="flex-1 font-bold text-base truncate" style={{ color: "var(--nt-dark)" }}>
+                {tipo === "alimento" ? seleccionado?.nombre : selSuplemento?.nombre}
               </h3>
               <button onClick={onClose} aria-label="Cerrar">
                 <X size={22} style={{ color: "var(--nt-soft)" }} />
               </button>
             </div>
 
-            {/* Selector gramos */}
+            {/* Selector cantidad */}
             <div className="px-4 py-6 flex flex-col gap-5 overflow-y-auto flex-1">
-              <div className="text-center text-6xl">{seleccionado?.emoji}</div>
+              <div className="text-center text-6xl">
+                {tipo === "alimento" ? seleccionado?.emoji : selSuplemento?.emoji}
+              </div>
+
+              {/* Alternativa con comida (suplementos) */}
+              {tipo === "suplemento" && selSuplemento && (() => {
+                const supInfo = SUPS.find((x) => x.id === selSuplemento.supId)
+                return supInfo?.f ? (
+                  <div className="rounded-lg p-3" style={{ background: "var(--nt-gbg)", border: "1px solid var(--nt-g)" }}>
+                    <p className="text-xs font-semibold" style={{ color: "var(--nt-g)" }}>
+                      🥗 Antes que el suplemento
+                    </p>
+                    <p className="text-xs mt-1" style={{ color: "var(--nt-dark)" }}>{supInfo.f}</p>
+                  </div>
+                ) : null
+              })()}
 
               <div>
-                <label
-                  className="block text-sm font-medium mb-2"
-                  style={{ color: "var(--nt-dark)" }}
-                >
-                  Cantidad (gramos)
+                <label className="block text-sm font-medium mb-2" style={{ color: "var(--nt-dark)" }}>
+                  Cantidad ({tipo === "suplemento" && selSuplemento ? selSuplemento.unidad : "gramos"})
                 </label>
                 <input
                   type="number"
@@ -826,12 +1029,29 @@ function BottomSheetAlimento({
                     fontSize: "1.5rem",
                   }}
                 />
-                {seleccionado && (
+                {tipo === "alimento" && seleccionado && (
                   <p className="text-xs mt-1 text-center" style={{ color: "var(--nt-soft)" }}>
                     Porción habitual: {seleccionado.porcion} g ({seleccionado.unidad})
                   </p>
                 )}
+                {tipo === "suplemento" && selSuplemento && (
+                  <p className="text-xs mt-1 text-center" style={{ color: "var(--nt-soft)" }}>
+                    Dosis habitual: {selSuplemento.gramos} {selSuplemento.unidad}
+                  </p>
+                )}
               </div>
+
+              {/* Aviso cafeína si aplica */}
+              {tipo === "suplemento" && selSuplemento?.cafeina_mg && (
+                <div className="rounded-lg p-3" style={{ background: "var(--nt-abg)", border: "1px solid var(--nt-a)" }}>
+                  <p className="text-xs font-semibold" style={{ color: "var(--nt-a)" }}>
+                    ☕ Contiene cafeína
+                  </p>
+                  <p className="text-xs mt-1" style={{ color: "var(--nt-dark)" }}>
+                    {selSuplemento.cafeina_mg} mg por dosis. Límite adultos: 400 mg/día sumando café, té y suplementos.
+                  </p>
+                </div>
+              )}
 
               {kcalPreview > 0 && (
                 <div className="text-center">
