@@ -14,6 +14,7 @@ import {
   X,
   ChevronRight,
   Send,
+  FileDown,
 } from "lucide-react"
 import { ALIMENTOS } from "@/data/alimentos"
 import type { Alimento } from "@/data/alimentos"
@@ -25,6 +26,7 @@ import { useNutriStore } from "@/lib/store"
 import { calcularObjetivo, calcularMacros } from "@/lib/nutricion"
 import type { Macros } from "@/lib/nutricion"
 import { createClient } from "@/lib/supabase/client"
+import type { MenuParaPdf, ItemMenuResuelto, OpcionesPdf } from "@/lib/pdf/modelo"
 
 const supabase = createClient()
 
@@ -72,6 +74,41 @@ function ultimas7Fechas(): string[] {
     d.setDate(d.getDate() - (6 - i))
     return fechaISO(d)
   })
+}
+
+// ─── Diario → PDF ────────────────────────────────────────────────────────────
+
+function diarioAMenuPdf(diario: DiarioDieta): MenuParaPdf {
+  const fechas = ultimas7Fechas().filter(f => (diario[f] ?? []).length > 0)
+  const dias = fechas.map((f, idx) => {
+    const entradas = diario[f] ?? []
+    const items: ItemMenuResuelto[] = entradas
+      .filter(e => !e.suplementoId && !!e.alimentoId)
+      .flatMap(e => {
+        const a = ALIMENTOS.find(x => x.id === e.alimentoId)
+        if (!a) return []
+        return [{
+          nombre: a.nombre,
+          emoji: a.emoji,
+          grupo: a.grupo,
+          gramos: e.gramos,
+          nutrPor100g: {
+            kcal: a.kcal, p: a.p, c: a.c, g: a.g, fib: a.fib,
+            azuc: a.azuc, sat: a.sat, fe: a.fe, ca: a.ca,
+            mg: a.mg, k: a.k, na: a.na, vc: a.vc, vd: a.vd, b12: a.b12,
+          },
+        } as ItemMenuResuelto]
+      })
+    return {
+      dia: idx % 7,
+      comidas: [{ nombre: "Registro del día", items }],
+    }
+  })
+  return {
+    id: "diario-" + new Date().toISOString().slice(0, 10),
+    nombre: "Diario nutricional",
+    dias,
+  }
 }
 
 // ─── Cálculos ────────────────────────────────────────────────────────────────
@@ -196,7 +233,7 @@ export default function DietaPage() {
       {tab === "semana" && <TabSemana diario={diario} />}
       {tab === "alimentos" && <TabAlimentos />}
       {tab === "escanear" && <TabEscanear />}
-      {tab === "resumen" && <TabResumen entradas={entradasHoy} />}
+      {tab === "resumen" && <TabResumen entradas={entradasHoy} diario={diario} />}
       {tab === "entregar" && <TabEntregar totalesHoy={calcTotales(entradasHoy)} />}
 
       {/* Floating + button (solo en Hoy) */}
@@ -660,7 +697,8 @@ function TabEscanear() {
 
 // ─── Tab Resumen ──────────────────────────────────────────────────────────────
 
-function TabResumen({ entradas }: { entradas: EntradaDieta[] }) {
+function TabResumen({ entradas, diario }: { entradas: EntradaDieta[]; diario: DiarioDieta }) {
+  const [modalPdf, setModalPdf] = useState(false)
   const totales = calcTotales(entradas)
   const pKcal = totales.p * 4
   const cKcal = totales.c * 4
@@ -781,6 +819,21 @@ function TabResumen({ entradas }: { entradas: EntradaDieta[] }) {
       )}
 
       <Disclaimer />
+
+      {Object.keys(diario).some(k => (diario[k] ?? []).length > 0) && (
+        <button
+          onClick={() => setModalPdf(true)}
+          className="mt-2 mx-4 w-[calc(100%-2rem)] py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2"
+          style={{ background: "var(--nt-card)", color: "var(--nt-mid)", border: "1px solid var(--nt-mid)" }}
+        >
+          <FileDown size={18} />
+          Exportar PDF
+        </button>
+      )}
+
+      {modalPdf && (
+        <ModalExportarPdf diario={diario} onClose={() => setModalPdf(false)} />
+      )}
     </div>
   )
 }
@@ -1306,6 +1359,118 @@ function BottomSheetAlimento({
             </div>
           </>
         )}
+      </div>
+    </>
+  )
+}
+
+// ─── Modal Exportar PDF ───────────────────────────────────────────────────────
+
+function ModalExportarPdf({
+  diario,
+  onClose,
+}: {
+  diario: DiarioDieta
+  onClose: () => void
+}) {
+  const [paraCompartir, setParaCompartir] = useState(true)
+  const [inclObjetivo, setInclObjetivo] = useState(false)
+  const [generando, setGenerando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function exportar() {
+    setGenerando(true)
+    setError(null)
+    try {
+      const { construirModeloPdf } = await import("@/lib/pdf/modelo")
+      const { dibujarPdf } = await import("@/lib/pdf/dibujar")
+      const menu = diarioAMenuPdf(diario)
+      const opciones: OpcionesPdf = { paraCompartir, incluirObjetivoMacros: inclObjetivo }
+      const modelo = construirModeloPdf(menu, opciones)
+      const bytes = await dibujarPdf(modelo)
+      const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = "diario-nutricional.pdf"
+      a.click()
+      URL.revokeObjectURL(url)
+      onClose()
+    } catch {
+      setError("Error al generar el PDF. Inténtalo de nuevo.")
+    } finally {
+      setGenerando(false)
+    }
+  }
+
+  return (
+    <>
+      <div className="fixed inset-0 z-40" style={{ background: "rgba(0,0,0,0.45)" }} onClick={onClose} />
+      <div
+        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl px-6 pt-3 pb-8 space-y-5"
+        style={{ background: "var(--nt-card)" }}
+      >
+        <div className="flex justify-center mb-1">
+          <div className="w-10 h-1 rounded-full" style={{ background: "var(--nt-line)" }} />
+        </div>
+        <div className="flex items-center justify-between">
+          <h3 className="font-bold text-base" style={{ color: "var(--nt-dark)" }}>Exportar PDF</h3>
+          <button onClick={onClose} aria-label="Cerrar">
+            <X size={22} style={{ color: "var(--nt-soft)" }} />
+          </button>
+        </div>
+
+        <label className="flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <p className="text-sm font-medium" style={{ color: "var(--nt-dark)" }}>Para compartir</p>
+            <p className="text-xs" style={{ color: "var(--nt-soft)" }}>Oculta nombre y datos personales</p>
+          </div>
+          <button
+            role="switch"
+            aria-checked={paraCompartir}
+            onClick={() => setParaCompartir(v => !v)}
+            className="shrink-0 w-11 h-6 rounded-full relative transition-colors duration-200"
+            style={{ background: paraCompartir ? "var(--nt-mid)" : "var(--nt-line)" }}
+          >
+            <span
+              className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full transition-transform duration-200"
+              style={{ background: "white", transform: paraCompartir ? "translateX(20px)" : "translateX(0)" }}
+            />
+          </button>
+        </label>
+
+        <label className="flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <p className="text-sm font-medium" style={{ color: "var(--nt-dark)" }}>Incluir objetivo kcal/macros</p>
+            <p className="text-xs" style={{ color: "var(--nt-soft)" }}>Requiere perfil completo en Calcular</p>
+          </div>
+          <button
+            role="switch"
+            aria-checked={inclObjetivo}
+            onClick={() => setInclObjetivo(v => !v)}
+            className="shrink-0 w-11 h-6 rounded-full relative transition-colors duration-200"
+            style={{ background: inclObjetivo ? "var(--nt-mid)" : "var(--nt-line)" }}
+          >
+            <span
+              className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full transition-transform duration-200"
+              style={{ background: "white", transform: inclObjetivo ? "translateX(20px)" : "translateX(0)" }}
+            />
+          </button>
+        </label>
+
+        {error && (
+          <p className="text-xs text-center" style={{ color: "var(--nt-r)" }}>{error}</p>
+        )}
+
+        <button
+          onClick={exportar}
+          disabled={generando}
+          className="w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+          style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}
+        >
+          <FileDown size={18} />
+          {generando ? "Generando PDF…" : "Descargar PDF"}
+        </button>
       </div>
     </>
   )
