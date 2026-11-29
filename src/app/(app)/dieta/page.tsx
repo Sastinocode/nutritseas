@@ -1,419 +1,868 @@
 "use client"
 export const dynamic = "force-dynamic"
 
-import { useEffect, useState, useRef } from "react"
-import { createClient } from "@/lib/supabase/client"
-import { Plus, ChevronRight, Check, Pencil, Copy, Trash2, X } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import {
+  Calendar,
+  Utensils,
+  Scan,
+  BarChart2,
+  Leaf,
+  Plus,
+  Trash2,
+  X,
+  ChevronRight,
+} from "lucide-react"
+import { ALIMENTOS } from "@/data/alimentos"
+import type { Alimento } from "@/data/alimentos"
+import { calcNutri } from "@/lib/constructor"
 
-type Dieta = {
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+interface EntradaDieta {
   id: string
-  nombre: string
-  activo: boolean
-  created_at: string
-  updated_at: string
+  alimentoId: string
+  gramos: number
+}
+type DiarioDieta = Record<string, EntradaDieta[]>
+
+// ─── localStorage helpers ─────────────────────────────────────────────────────
+
+const LS_KEY = "nt_diario_v1"
+
+function leerDiario(): DiarioDieta {
+  try {
+    const r = localStorage.getItem(LS_KEY)
+    return r ? (JSON.parse(r) as DiarioDieta) : {}
+  } catch {
+    return {}
+  }
 }
 
-type Modal =
-  | { tipo: "crear" }
-  | { tipo: "renombrar"; dieta: Dieta }
-  | { tipo: "borrar"; dieta: Dieta }
-  | null
+function guardarDiario(d: DiarioDieta) {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(d))
+  } catch {}
+}
+
+function fechaISO(d = new Date()): string {
+  return d.toISOString().slice(0, 10)
+}
+
+function formatDiaCorto(iso: string): string {
+  const d = new Date(iso + "T12:00:00")
+  return d.toLocaleDateString("es-ES", { weekday: "short" })
+}
+
+function ultimas7Fechas(): string[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() - (6 - i))
+    return fechaISO(d)
+  })
+}
+
+// ─── Cálculos ────────────────────────────────────────────────────────────────
+
+function calcTotales(entradas: EntradaDieta[]) {
+  const items = entradas.flatMap((e) => {
+    const a = ALIMENTOS.find((x) => x.id === e.alimentoId)
+    return a ? [{ alimento: a, gramos: e.gramos }] : []
+  })
+  if (items.length === 0) return { kcal: 0, p: 0, c: 0, g: 0 }
+  const t = calcNutri(items)
+  return { kcal: t.kcal, p: t.p, c: t.c, g: t.g }
+}
+
+// ─── Tabs config ─────────────────────────────────────────────────────────────
+
+type Tab = "hoy" | "semana" | "alimentos" | "escanear" | "resumen"
+
+const TABS = [
+  { id: "hoy" as Tab, label: "Hoy", Icon: Utensils },
+  { id: "semana" as Tab, label: "Semana", Icon: Calendar },
+  { id: "alimentos" as Tab, label: "Alimentos", Icon: Leaf },
+  { id: "escanear" as Tab, label: "Escanear", Icon: Scan },
+  { id: "resumen" as Tab, label: "Resumen", Icon: BarChart2 },
+]
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function DietaPage() {
-  const [dietas, setDietas]     = useState<Dieta[]>([])
-  const [loading, setLoading]   = useState(true)
-  const [modal, setModal]       = useState<Modal>(null)
-  const [nombre, setNombre]     = useState("")
-  const [guardando, setGuardando] = useState(false)
-  const inputRef                = useRef<HTMLInputElement>(null)
-
-  const sb = createClient()
-
-  async function cargar() {
-    const { data } = await sb
-      .from("dietas")
-      .select("id, nombre, activo, created_at, updated_at")
-      .order("created_at", { ascending: false })
-    setDietas(data ?? [])
-    setLoading(false)
-  }
-
-  useEffect(() => { cargar() }, [])
+  const [tab, setTab] = useState<Tab>("hoy")
+  const [diario, setDiario] = useState<DiarioDieta>({})
+  const [bottomSheet, setBottomSheet] = useState(false)
 
   useEffect(() => {
-    if (modal && inputRef.current) {
-      setTimeout(() => inputRef.current?.focus(), 50)
+    setDiario(leerDiario())
+  }, [])
+
+  const hoy = fechaISO()
+  const entradasHoy = diario[hoy] ?? []
+
+  function addEntrada(alimentoId: string, gramos: number) {
+    const nueva: EntradaDieta = {
+      id: crypto.randomUUID(),
+      alimentoId,
+      gramos,
     }
-  }, [modal])
-
-  function abrirCrear() {
-    setNombre("")
-    setModal({ tipo: "crear" })
+    const updated = { ...diario, [hoy]: [...entradasHoy, nueva] }
+    setDiario(updated)
+    guardarDiario(updated)
   }
 
-  function abrirRenombrar(d: Dieta) {
-    setNombre(d.nombre)
-    setModal({ tipo: "renombrar", dieta: d })
+  function deleteEntrada(fecha: string, id: string) {
+    const updated = {
+      ...diario,
+      [fecha]: (diario[fecha] ?? []).filter((e) => e.id !== id),
+    }
+    setDiario(updated)
+    guardarDiario(updated)
   }
-
-  function abrirBorrar(d: Dieta) {
-    setModal({ tipo: "borrar", dieta: d })
-  }
-
-  async function crear() {
-    const n = nombre.trim()
-    if (!n || guardando) return
-    setGuardando(true)
-    await sb.from("dietas").insert({ nombre: n, activo: dietas.length === 0 })
-    await cargar()
-    setModal(null)
-    setGuardando(false)
-  }
-
-  async function renombrar() {
-    if (modal?.tipo !== "renombrar") return
-    const n = nombre.trim()
-    if (!n || guardando) return
-    setGuardando(true)
-    await sb.from("dietas").update({ nombre: n, updated_at: new Date().toISOString() }).eq("id", modal.dieta.id)
-    await cargar()
-    setModal(null)
-    setGuardando(false)
-  }
-
-  async function duplicar(d: Dieta) {
-    setGuardando(true)
-    await sb.from("dietas").insert({ nombre: `${d.nombre} (copia)`, activo: false })
-    await cargar()
-    setGuardando(false)
-  }
-
-  async function marcarActivo(d: Dieta) {
-    if (d.activo) return
-    setGuardando(true)
-    // desactivar todos, luego activar este
-    await sb.from("dietas").update({ activo: false }).neq("id", "00000000-0000-0000-0000-000000000000")
-    await sb.from("dietas").update({ activo: true, updated_at: new Date().toISOString() }).eq("id", d.id)
-    await cargar()
-    setGuardando(false)
-  }
-
-  async function borrar() {
-    if (modal?.tipo !== "borrar" || guardando) return
-    setGuardando(true)
-    await sb.from("dietas").delete().eq("id", modal.dieta.id)
-    await cargar()
-    setModal(null)
-    setGuardando(false)
-  }
-
-  function formatFecha(iso: string) {
-    return new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })
-  }
-
-  if (loading) return (
-    <p className="text-sm text-center py-10" style={{ color: "var(--nt-soft)" }}>Cargando…</p>
-  )
 
   return (
-    <div className="p-4 max-w-xl mx-auto pb-safe space-y-5">
-      {/* Cabecera */}
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold" style={{ color: "var(--nt-dark)" }}>Mis dietas</h1>
-          <p className="text-sm mt-0.5" style={{ color: "var(--nt-soft)" }}>
-            Gestiona tus menús semanales
-          </p>
-        </div>
-        <button
-          onClick={abrirCrear}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-sm text-white"
-          style={{ background: "var(--nt-mid)", minHeight: 40 }}
-        >
-          <Plus size={16} />
-          Nuevo
-        </button>
-      </div>
-
-      {/* Estado vacío */}
-      {dietas.length === 0 && (
-        <div
-          className="rounded-2xl p-8 text-center space-y-3"
-          style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
-        >
-          <div className="text-5xl">🥗</div>
-          <p className="font-semibold text-base" style={{ color: "var(--nt-dark)" }}>
-            Aún no tienes ningún menú
-          </p>
-          <p className="text-sm" style={{ color: "var(--nt-soft)" }}>
-            Crea tu primer menú semanal pulsando el botón "Nuevo"
-          </p>
-          <button
-            onClick={abrirCrear}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm text-white mt-2"
-            style={{ background: "var(--nt-mid)" }}
-          >
-            <Plus size={16} />
-            Crear primer menú
-          </button>
-        </div>
-      )}
-
-      {/* Lista de dietas */}
-      {dietas.length > 0 && (
-        <div className="space-y-2">
-          {dietas.map(d => (
-            <DietaCard
-              key={d.id}
-              dieta={d}
-              guardando={guardando}
-              onRenombrar={() => abrirRenombrar(d)}
-              onDuplicar={() => duplicar(d)}
-              onMarcarActivo={() => marcarActivo(d)}
-              onBorrar={() => abrirBorrar(d)}
-              formatFecha={formatFecha}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Disclaimer */}
+    <div style={{ background: "var(--nt-bg)" }}>
+      {/* Tabs bar */}
       <div
-        className="rounded-xl p-3 text-xs"
-        style={{ background: "var(--nt-bg)", color: "var(--nt-soft)" }}
+        className="sticky top-0 z-20 flex"
+        style={{ background: "var(--nt-card)", borderBottom: "1px solid var(--nt-line)" }}
       >
-        Orientativo, para adultos sanos. No sustituye a un médico o dietista-nutricionista.
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className="flex-1 flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold"
+            style={{
+              color: tab === t.id ? "var(--nt-mid)" : "var(--nt-soft)",
+              borderBottom: tab === t.id
+                ? "2px solid var(--nt-mid)"
+                : "2px solid transparent",
+            }}
+          >
+            <t.Icon size={18} />
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      {/* Modal crear / renombrar */}
-      {(modal?.tipo === "crear" || modal?.tipo === "renombrar") && (
-        <ModalTexto
-          titulo={modal.tipo === "crear" ? "Nuevo menú" : "Renombrar menú"}
-          valor={nombre}
-          onChange={setNombre}
-          onConfirmar={modal.tipo === "crear" ? crear : renombrar}
-          onCancelar={() => setModal(null)}
-          guardando={guardando}
-          inputRef={inputRef}
-          placeholder="Nombre del menú"
-          botonLabel={modal.tipo === "crear" ? "Crear" : "Guardar"}
+      {/* Content */}
+      {tab === "hoy" && (
+        <TabHoy
+          entradas={entradasHoy}
+          onDelete={(id) => deleteEntrada(hoy, id)}
         />
       )}
+      {tab === "semana" && <TabSemana diario={diario} />}
+      {tab === "alimentos" && <TabAlimentos />}
+      {tab === "escanear" && <TabEscanear />}
+      {tab === "resumen" && <TabResumen entradas={entradasHoy} />}
 
-      {/* Modal confirmar borrar */}
-      {modal?.tipo === "borrar" && (
-        <ModalConfirmar
-          titulo="Borrar menú"
-          texto={`¿Seguro que quieres borrar "${modal.dieta.nombre}"? Esta acción no se puede deshacer.`}
-          onConfirmar={borrar}
-          onCancelar={() => setModal(null)}
-          guardando={guardando}
+      {/* Floating + button (solo en Hoy) */}
+      {tab === "hoy" && (
+        <button
+          onClick={() => setBottomSheet(true)}
+          className="fixed z-30 w-14 h-14 rounded-full shadow-lg flex items-center justify-center"
+          style={{ background: "var(--nt-mid)", bottom: "80px", right: "16px" }}
+          aria-label="Añadir alimento"
+        >
+          <Plus size={26} style={{ color: "var(--nt-bg)" }} />
+        </button>
+      )}
+
+      {/* Bottom sheet */}
+      {bottomSheet && (
+        <BottomSheetAlimento
+          onClose={() => setBottomSheet(false)}
+          onAdd={(alimentoId, gramos) => {
+            addEntrada(alimentoId, gramos)
+            setBottomSheet(false)
+          }}
         />
       )}
     </div>
   )
 }
 
-function DietaCard({
-  dieta, guardando,
-  onRenombrar, onDuplicar, onMarcarActivo, onBorrar, formatFecha,
+// ─── Tab Hoy ─────────────────────────────────────────────────────────────────
+
+function TabHoy({
+  entradas,
+  onDelete,
 }: {
-  dieta: Dieta
-  guardando: boolean
-  onRenombrar: () => void
-  onDuplicar: () => void
-  onMarcarActivo: () => void
-  onBorrar: () => void
-  formatFecha: (s: string) => string
+  entradas: EntradaDieta[]
+  onDelete: (id: string) => void
 }) {
-  const [abierto, setAbierto] = useState(false)
+  const totales = calcTotales(entradas)
+
+  return (
+    <div className="pb-32">
+      {/* Resumen del día */}
+      <div
+        className="mx-4 mt-4 rounded-xl p-4"
+        style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
+      >
+        <div className="flex items-baseline gap-1 mb-3">
+          <span className="text-4xl font-bold" style={{ color: "var(--nt-dark)" }}>
+            {Math.round(totales.kcal)}
+          </span>
+          <span className="text-sm" style={{ color: "var(--nt-soft)" }}>
+            kcal hoy
+          </span>
+        </div>
+        <div className="flex gap-3">
+          {[
+            { label: "P", val: totales.p, c: "var(--nt-g)" },
+            { label: "HC", val: totales.c, c: "var(--nt-a)" },
+            { label: "G", val: totales.g, c: "var(--nt-r)" },
+          ].map((m) => (
+            <div
+              key={m.label}
+              className="flex-1 rounded-lg py-2 text-center text-xs font-semibold"
+              style={{ background: `color-mix(in srgb, ${m.c} 15%, transparent)`, color: m.c }}
+            >
+              <span className="block text-base font-bold">{Math.round(m.val)}g</span>
+              {m.label}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Lista o estado vacío */}
+      {entradas.length === 0 ? (
+        <div className="mt-10 flex flex-col items-center gap-3 px-6">
+          <span className="text-5xl">🍽️</span>
+          <p className="text-sm text-center" style={{ color: "var(--nt-soft)" }}>
+            Pulsa <strong style={{ color: "var(--nt-dark)" }}>+</strong> para
+            añadir el primer alimento del día
+          </p>
+        </div>
+      ) : (
+        <div className="mt-4">
+          {entradas.map((e) => (
+            <EntradaRow key={e.id} entrada={e} onDelete={() => onDelete(e.id)} />
+          ))}
+        </div>
+      )}
+
+      <Disclaimer />
+    </div>
+  )
+}
+
+// ─── Entrada Row (swipe-to-delete) ───────────────────────────────────────────
+
+function EntradaRow({
+  entrada,
+  onDelete,
+}: {
+  entrada: EntradaDieta
+  onDelete: () => void
+}) {
+  const alimento = ALIMENTOS.find((a) => a.id === entrada.alimentoId)
+  if (!alimento) return null
+
+  const kcal = Math.round((alimento.kcal * entrada.gramos) / 100)
+  const [offset, setOffset] = useState(0)
+  const startX = useRef(0)
+  const dragging = useRef(false)
+  const THRESHOLD = 80
+
+  function onTouchStart(e: React.TouchEvent) {
+    startX.current = e.touches[0].clientX
+    dragging.current = true
+  }
+
+  function onTouchMove(e: React.TouchEvent) {
+    if (!dragging.current) return
+    const dx = e.touches[0].clientX - startX.current
+    if (dx < 0) setOffset(Math.max(dx, -THRESHOLD - 24))
+  }
+
+  function onTouchEnd() {
+    dragging.current = false
+    if (offset <= -THRESHOLD) {
+      onDelete()
+    } else {
+      setOffset(0)
+    }
+  }
 
   return (
     <div
-      className="rounded-2xl border overflow-hidden"
-      style={{
-        background: "var(--nt-card)",
-        borderColor: dieta.activo ? "var(--nt-mid)" : "var(--nt-line)",
-      }}
+      className="relative overflow-hidden border-b"
+      style={{ borderColor: "var(--nt-line)" }}
     >
-      {/* Fila principal */}
-      <button
-        onClick={() => setAbierto(a => !a)}
-        className="w-full flex items-center gap-3 px-4 py-3.5 text-left"
+      {/* Fondo rojo */}
+      <div
+        className="absolute right-0 top-0 bottom-0 flex items-center justify-center"
+        style={{ background: "var(--nt-r)", width: THRESHOLD }}
       >
+        <Trash2 size={20} style={{ color: "var(--nt-bg)" }} />
+      </div>
+
+      {/* Fila deslizable */}
+      <div
+        className="relative flex items-center gap-3 px-4 py-3"
+        style={{
+          transform: `translateX(${offset}px)`,
+          transition: dragging.current ? "none" : "transform 0.2s ease",
+          background: "var(--nt-card)",
+          touchAction: "pan-y",
+        }}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+      >
+        <span className="text-2xl">{alimento.emoji}</span>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-semibold text-sm truncate" style={{ color: "var(--nt-dark)" }}>
-              {dieta.nombre}
-            </span>
-            {dieta.activo && (
-              <span
-                className="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
-                style={{ background: "var(--nt-mid)", color: "#fff" }}
-              >
-                ACTIVO
-              </span>
-            )}
-          </div>
-          <p className="text-xs mt-0.5" style={{ color: "var(--nt-soft)" }}>
-            Creado el {formatFecha(dieta.created_at)}
+          <p className="text-sm font-medium truncate" style={{ color: "var(--nt-dark)" }}>
+            {alimento.nombre}
+          </p>
+          <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
+            {entrada.gramos} g
           </p>
         </div>
-        <ChevronRight
-          size={18}
-          style={{
-            color: "var(--nt-soft)",
-            transform: abierto ? "rotate(90deg)" : "none",
-            transition: "transform 0.15s",
-          }}
-        />
-      </button>
-
-      {/* Acciones expandidas */}
-      {abierto && (
-        <div
-          className="border-t grid grid-cols-2 gap-px"
-          style={{ borderColor: "var(--nt-line)", background: "var(--nt-line)" }}
-        >
-          {[
-            { label: "Renombrar",     Icon: Pencil,  fn: onRenombrar,    disabled: false },
-            { label: "Duplicar",      Icon: Copy,    fn: onDuplicar,     disabled: guardando },
-            { label: "Marcar activo", Icon: Check,   fn: onMarcarActivo, disabled: dieta.activo || guardando },
-            { label: "Borrar",        Icon: Trash2,  fn: onBorrar,       disabled: guardando, danger: true },
-          ].map(({ label, Icon, fn, disabled, danger }) => (
-            <button
-              key={label}
-              onClick={fn}
-              disabled={disabled}
-              className="flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors"
-              style={{
-                background: "var(--nt-card)",
-                color: disabled
-                  ? "var(--nt-soft)"
-                  : danger
-                  ? "var(--nt-r)"
-                  : "var(--nt-dark)",
-                opacity: disabled ? 0.5 : 1,
-              }}
-            >
-              <Icon size={15} />
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
+        <span className="text-sm font-semibold" style={{ color: "var(--nt-mid)" }}>
+          {kcal} kcal
+        </span>
+      </div>
     </div>
   )
 }
 
-function ModalTexto({
-  titulo, valor, onChange, onConfirmar, onCancelar,
-  guardando, inputRef, placeholder, botonLabel,
-}: {
-  titulo: string
-  valor: string
-  onChange: (v: string) => void
-  onConfirmar: () => void
-  onCancelar: () => void
-  guardando: boolean
-  inputRef: React.RefObject<HTMLInputElement | null>
-  placeholder: string
-  botonLabel: string
-}) {
+// ─── Tab Semana ───────────────────────────────────────────────────────────────
+
+function TabSemana({ diario }: { diario: DiarioDieta }) {
+  const fechas = ultimas7Fechas()
+  const hoy = fechaISO()
+  const datos = fechas.map((f) => ({
+    fecha: f,
+    kcal: calcTotales(diario[f] ?? []).kcal,
+  }))
+  const maxKcal = Math.max(...datos.map((d) => d.kcal), 500)
+
+  const W = 320
+  const H = 160
+  const PAD = { left: 30, right: 8, top: 10, bottom: 28 }
+  const barW = (W - PAD.left - PAD.right) / 7
+  const chartH = H - PAD.top - PAD.bottom
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-      style={{ background: "rgba(0,0,0,0.5)" }}>
+    <div className="pb-24 px-4 pt-4">
+      <h2 className="text-base font-bold mb-4" style={{ color: "var(--nt-dark)" }}>
+        Últimos 7 días
+      </h2>
       <div
-        className="w-full max-w-sm rounded-2xl p-5 space-y-4"
-        style={{ background: "var(--nt-card)" }}
+        className="rounded-xl p-4"
+        style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
       >
-        <div className="flex items-center justify-between">
-          <h2 className="font-bold text-base" style={{ color: "var(--nt-dark)" }}>{titulo}</h2>
-          <button onClick={onCancelar} style={{ color: "var(--nt-soft)" }}>
-            <X size={20} />
-          </button>
-        </div>
-        <input
-          ref={inputRef}
-          type="text"
-          value={valor}
-          onChange={e => onChange(e.target.value)}
-          onKeyDown={e => { if (e.key === "Enter") onConfirmar() }}
-          placeholder={placeholder}
-          maxLength={80}
-          className="w-full rounded-xl px-4 py-3 text-sm border outline-none"
-          style={{
-            background: "var(--nt-bg)",
-            borderColor: "var(--nt-line)",
-            color: "var(--nt-dark)",
-          }}
-        />
-        <div className="flex gap-2">
+        <svg viewBox={`0 0 ${W} ${H}`} width="100%">
+          {/* Líneas de referencia */}
+          {[2000, 1500, 1000].map((v) => {
+            const y = PAD.top + chartH - (v / maxKcal) * chartH
+            if (y < PAD.top) return null
+            return (
+              <g key={v}>
+                <line
+                  x1={PAD.left}
+                  y1={y}
+                  x2={W - PAD.right}
+                  y2={y}
+                  stroke="var(--nt-line)"
+                  strokeWidth={0.5}
+                  strokeDasharray="4 4"
+                />
+                <text
+                  x={PAD.left - 4}
+                  y={y + 3}
+                  fontSize={8}
+                  textAnchor="end"
+                  fill="var(--nt-soft)"
+                >
+                  {v >= 1000 ? `${v / 1000}k` : v}
+                </text>
+              </g>
+            )
+          })}
+
+          {/* Barras */}
+          {datos.map((d, i) => {
+            const barH = d.kcal > 0
+              ? Math.max((d.kcal / maxKcal) * chartH, 2)
+              : 0
+            const x = PAD.left + i * barW + barW * 0.15
+            const w = barW * 0.7
+            const y = PAD.top + chartH - barH
+            const isHoy = d.fecha === hoy
+            return (
+              <g key={d.fecha}>
+                <rect
+                  x={x}
+                  y={y}
+                  width={w}
+                  height={barH}
+                  rx={3}
+                  fill={isHoy ? "var(--nt-mid)" : "var(--nt-line)"}
+                />
+                {d.kcal > 0 && (
+                  <text
+                    x={x + w / 2}
+                    y={y - 3}
+                    fontSize={7}
+                    textAnchor="middle"
+                    fill={isHoy ? "var(--nt-mid)" : "var(--nt-soft)"}
+                  >
+                    {Math.round(d.kcal)}
+                  </text>
+                )}
+                <text
+                  x={x + w / 2}
+                  y={PAD.top + chartH + 12}
+                  fontSize={8}
+                  textAnchor="middle"
+                  fill={isHoy ? "var(--nt-mid)" : "var(--nt-soft)"}
+                >
+                  {formatDiaCorto(d.fecha).slice(0, 3)}
+                </text>
+              </g>
+            )
+          })}
+        </svg>
+      </div>
+      <Disclaimer />
+    </div>
+  )
+}
+
+// ─── Tab Alimentos ────────────────────────────────────────────────────────────
+
+function TabAlimentos() {
+  const grupos = Array.from(new Set(ALIMENTOS.map((a) => a.grupo))).sort()
+  const [grupoSel, setGrupoSel] = useState(grupos[0] ?? "")
+  const lista = ALIMENTOS.filter((a) => a.grupo === grupoSel)
+
+  return (
+    <div className="pb-24">
+      {/* Selector de grupo */}
+      <div
+        className="flex gap-2 px-4 pt-4 pb-3 overflow-x-auto"
+        style={{ scrollbarWidth: "none" }}
+      >
+        {grupos.map((g) => (
           <button
-            onClick={onCancelar}
-            className="flex-1 py-3 rounded-xl font-semibold text-sm"
-            style={{ background: "var(--nt-bg)", color: "var(--nt-soft)" }}
-          >
-            Cancelar
-          </button>
-          <button
-            onClick={onConfirmar}
-            disabled={!valor.trim() || guardando}
-            className="flex-1 py-3 rounded-xl font-semibold text-sm text-white"
+            key={g}
+            onClick={() => setGrupoSel(g)}
+            className="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold"
             style={{
-              background: "var(--nt-mid)",
-              opacity: !valor.trim() || guardando ? 0.5 : 1,
+              background: grupoSel === g ? "var(--nt-mid)" : "var(--nt-card)",
+              color: grupoSel === g ? "var(--nt-bg)" : "var(--nt-soft)",
+              border: "1px solid var(--nt-line)",
             }}
           >
-            {guardando ? "Guardando…" : botonLabel}
+            {g}
           </button>
-        </div>
+        ))}
       </div>
+
+      {/* Lista */}
+      {lista.map((a) => (
+        <div
+          key={a.id}
+          className="flex items-center gap-3 px-4 py-2.5 border-b"
+          style={{ borderColor: "var(--nt-line)" }}
+        >
+          <span className="text-xl">{a.emoji}</span>
+          <div className="flex-1 min-w-0">
+            <p
+              className="text-sm font-medium truncate"
+              style={{ color: "var(--nt-dark)" }}
+            >
+              {a.nombre}
+            </p>
+            <p className="text-[11px]" style={{ color: "var(--nt-soft)" }}>
+              P: {a.p}g · HC: {a.c}g · G: {a.g}g
+            </p>
+          </div>
+          <div className="text-right shrink-0">
+            <p className="text-sm font-semibold" style={{ color: "var(--nt-mid)" }}>
+              {a.kcal}
+            </p>
+            <p className="text-[10px]" style={{ color: "var(--nt-soft)" }}>
+              kcal/100g
+            </p>
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
 
-function ModalConfirmar({
-  titulo, texto, onConfirmar, onCancelar, guardando,
-}: {
-  titulo: string
-  texto: string
-  onConfirmar: () => void
-  onCancelar: () => void
-  guardando: boolean
-}) {
+// ─── Tab Escanear ─────────────────────────────────────────────────────────────
+
+function TabEscanear() {
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-      style={{ background: "rgba(0,0,0,0.5)" }}>
+    <div className="pb-24 flex flex-col items-center justify-center min-h-[55vh] px-6 gap-5">
       <div
-        className="w-full max-w-sm rounded-2xl p-5 space-y-4"
-        style={{ background: "var(--nt-card)" }}
+        className="w-20 h-20 rounded-full flex items-center justify-center"
+        style={{ background: "var(--nt-card)", border: "2px dashed var(--nt-line)" }}
       >
-        <div className="flex items-center justify-between">
-          <h2 className="font-bold text-base" style={{ color: "var(--nt-dark)" }}>{titulo}</h2>
-          <button onClick={onCancelar} style={{ color: "var(--nt-soft)" }}>
-            <X size={20} />
-          </button>
-        </div>
-        <p className="text-sm" style={{ color: "var(--nt-soft)" }}>{texto}</p>
-        <div className="flex gap-2">
-          <button
-            onClick={onCancelar}
-            className="flex-1 py-3 rounded-xl font-semibold text-sm"
-            style={{ background: "var(--nt-bg)", color: "var(--nt-soft)" }}
-          >
-            Cancelar
-          </button>
-          <button
-            onClick={onConfirmar}
-            disabled={guardando}
-            className="flex-1 py-3 rounded-xl font-semibold text-sm text-white"
-            style={{ background: "var(--nt-r)", opacity: guardando ? 0.5 : 1 }}
-          >
-            {guardando ? "Borrando…" : "Borrar"}
-          </button>
-        </div>
+        <Scan size={32} style={{ color: "var(--nt-soft)" }} />
       </div>
+      <h2 className="text-lg font-bold" style={{ color: "var(--nt-dark)" }}>
+        Escaneo de código de barras
+      </h2>
+      <p className="text-sm text-center max-w-xs" style={{ color: "var(--nt-soft)" }}>
+        Esta función llegará en la próxima actualización. Por ahora busca el
+        alimento manualmente en la pestaña{" "}
+        <strong style={{ color: "var(--nt-dark)" }}>Alimentos</strong>.
+      </p>
     </div>
+  )
+}
+
+// ─── Tab Resumen ──────────────────────────────────────────────────────────────
+
+function TabResumen({ entradas }: { entradas: EntradaDieta[] }) {
+  const totales = calcTotales(entradas)
+  const pKcal = totales.p * 4
+  const cKcal = totales.c * 4
+  const gKcal = totales.g * 9
+  const totalMacroKcal = pKcal + cKcal + gKcal
+
+  const macros = [
+    { label: "Proteínas", grams: totales.p, kcal: pKcal, color: "var(--nt-g)" },
+    { label: "Hidratos", grams: totales.c, kcal: cKcal, color: "var(--nt-a)" },
+    { label: "Grasas", grams: totales.g, kcal: gKcal, color: "var(--nt-r)" },
+  ]
+
+  // SVG donut
+  const R = 56
+  const CX = 72
+  const CY = 72
+  const C = 2 * Math.PI * R
+  let cumOffset = 0
+  const segments = macros.map((m) => {
+    const pct = totalMacroKcal > 0 ? m.kcal / totalMacroKcal : 0
+    const dash = pct * C
+    const seg = { ...m, pct, dash, offset: cumOffset }
+    cumOffset += dash
+    return seg
+  })
+
+  return (
+    <div className="pb-24 px-4 pt-4">
+      <h2 className="text-base font-bold mb-4" style={{ color: "var(--nt-dark)" }}>
+        Resumen de hoy
+      </h2>
+
+      {totales.kcal === 0 ? (
+        <div
+          className="rounded-xl p-6 text-center"
+          style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
+        >
+          <span className="text-4xl block mb-3">📊</span>
+          <p className="text-sm" style={{ color: "var(--nt-soft)" }}>
+            Registra alimentos en la pestaña{" "}
+            <strong style={{ color: "var(--nt-dark)" }}>Hoy</strong> para ver el
+            resumen.
+          </p>
+        </div>
+      ) : (
+        <div
+          className="rounded-xl p-4 flex items-center gap-4"
+          style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
+        >
+          {/* Donut */}
+          <svg width={144} height={144} viewBox="0 0 144 144" className="shrink-0">
+            <circle
+              cx={CX}
+              cy={CY}
+              r={R}
+              fill="none"
+              stroke="var(--nt-line)"
+              strokeWidth={16}
+            />
+            {segments.map((seg, i) => (
+              <circle
+                key={i}
+                cx={CX}
+                cy={CY}
+                r={R}
+                fill="none"
+                stroke={seg.color}
+                strokeWidth={16}
+                strokeDasharray={`${seg.dash} ${C - seg.dash}`}
+                strokeDashoffset={seg.offset}
+                transform={`rotate(-90, ${CX}, ${CY})`}
+              />
+            ))}
+            <text
+              x={CX}
+              y={CY - 5}
+              textAnchor="middle"
+              fontSize={15}
+              fontWeight="bold"
+              fill="var(--nt-dark)"
+            >
+              {Math.round(totales.kcal)}
+            </text>
+            <text
+              x={CX}
+              y={CY + 11}
+              textAnchor="middle"
+              fontSize={10}
+              fill="var(--nt-soft)"
+            >
+              kcal
+            </text>
+          </svg>
+
+          {/* Leyenda */}
+          <div className="flex flex-col gap-3 flex-1 min-w-0">
+            {segments.map((seg) => (
+              <div key={seg.label} className="flex items-center gap-2">
+                <div
+                  className="w-3 h-3 rounded-sm shrink-0"
+                  style={{ background: seg.color }}
+                />
+                <div className="min-w-0">
+                  <p
+                    className="text-xs font-medium"
+                    style={{ color: "var(--nt-dark)" }}
+                  >
+                    {seg.label}
+                  </p>
+                  <p className="text-[11px]" style={{ color: "var(--nt-soft)" }}>
+                    {Math.round(seg.grams)}g · {Math.round(seg.pct * 100)}%
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <Disclaimer />
+    </div>
+  )
+}
+
+// ─── Bottom Sheet ─────────────────────────────────────────────────────────────
+
+type SheetStep = "buscar" | "gramos"
+
+function BottomSheetAlimento({
+  onClose,
+  onAdd,
+}: {
+  onClose: () => void
+  onAdd: (alimentoId: string, gramos: number) => void
+}) {
+  const [step, setStep] = useState<SheetStep>("buscar")
+  const [query, setQuery] = useState("")
+  const [seleccionado, setSeleccionado] = useState<Alimento | null>(null)
+  const [gramos, setGramos] = useState("")
+
+  const resultados =
+    query.length >= 2
+      ? ALIMENTOS.filter((a) =>
+          a.nombre.toLowerCase().includes(query.toLowerCase())
+        ).slice(0, 25)
+      : ALIMENTOS.slice(0, 25)
+
+  function elegir(a: Alimento) {
+    setSeleccionado(a)
+    setGramos(String(a.porcion))
+    setStep("gramos")
+  }
+
+  function confirmar() {
+    if (!seleccionado) return
+    const g = parseInt(gramos, 10)
+    if (!g || g <= 0) return
+    onAdd(seleccionado.id, g)
+  }
+
+  const kcalPreview =
+    seleccionado && gramos
+      ? Math.round((seleccionado.kcal * parseInt(gramos || "0", 10)) / 100)
+      : 0
+
+  return (
+    <>
+      {/* Overlay */}
+      <div
+        className="fixed inset-0 z-40"
+        style={{ background: "rgba(0,0,0,0.45)" }}
+        onClick={onClose}
+      />
+
+      {/* Sheet */}
+      <div
+        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl flex flex-col"
+        style={{ background: "var(--nt-card)", maxHeight: "82vh" }}
+      >
+        {/* Handle */}
+        <div className="flex justify-center pt-3 pb-1 shrink-0">
+          <div
+            className="w-10 h-1 rounded-full"
+            style={{ background: "var(--nt-line)" }}
+          />
+        </div>
+
+        {step === "buscar" ? (
+          <>
+            {/* Header */}
+            <div className="flex items-center px-4 py-2 shrink-0">
+              <h3
+                className="flex-1 font-bold text-base"
+                style={{ color: "var(--nt-dark)" }}
+              >
+                Añadir alimento
+              </h3>
+              <button onClick={onClose} aria-label="Cerrar">
+                <X size={22} style={{ color: "var(--nt-soft)" }} />
+              </button>
+            </div>
+
+            {/* Buscador */}
+            <div className="px-4 pb-3 shrink-0">
+              <input
+                type="text"
+                placeholder="Buscar alimento…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                autoFocus
+                className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
+                style={{
+                  background: "var(--nt-bg)",
+                  border: "1px solid var(--nt-line)",
+                  color: "var(--nt-dark)",
+                }}
+              />
+              {query.length > 0 && query.length < 2 && (
+                <p className="text-xs mt-1 px-1" style={{ color: "var(--nt-soft)" }}>
+                  Escribe al menos 2 letras para buscar
+                </p>
+              )}
+            </div>
+
+            {/* Lista */}
+            <div className="overflow-y-auto flex-1">
+              {resultados.map((a) => (
+                <button
+                  key={a.id}
+                  onClick={() => elegir(a)}
+                  className="w-full flex items-center gap-3 px-4 py-3 border-b text-left"
+                  style={{ borderColor: "var(--nt-line)" }}
+                >
+                  <span className="text-2xl">{a.emoji}</span>
+                  <div className="flex-1 min-w-0">
+                    <p
+                      className="text-sm font-medium truncate"
+                      style={{ color: "var(--nt-dark)" }}
+                    >
+                      {a.nombre}
+                    </p>
+                    <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
+                      {a.kcal} kcal/100g
+                    </p>
+                  </div>
+                  <ChevronRight size={16} style={{ color: "var(--nt-soft)" }} />
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Header gramos */}
+            <div className="flex items-center px-4 py-2 shrink-0">
+              <button
+                onClick={() => setStep("buscar")}
+                className="mr-3"
+                aria-label="Volver"
+              >
+                <ChevronRight
+                  size={22}
+                  className="rotate-180"
+                  style={{ color: "var(--nt-soft)" }}
+                />
+              </button>
+              <h3
+                className="flex-1 font-bold text-base truncate"
+                style={{ color: "var(--nt-dark)" }}
+              >
+                {seleccionado?.nombre}
+              </h3>
+              <button onClick={onClose} aria-label="Cerrar">
+                <X size={22} style={{ color: "var(--nt-soft)" }} />
+              </button>
+            </div>
+
+            {/* Selector gramos */}
+            <div className="px-4 py-6 flex flex-col gap-5 overflow-y-auto flex-1">
+              <div className="text-center text-6xl">{seleccionado?.emoji}</div>
+
+              <div>
+                <label
+                  className="block text-sm font-medium mb-2"
+                  style={{ color: "var(--nt-dark)" }}
+                >
+                  Cantidad (gramos)
+                </label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  max="2000"
+                  value={gramos}
+                  onChange={(e) => setGramos(e.target.value)}
+                  autoFocus
+                  className="w-full px-3 py-3 rounded-lg text-center font-bold outline-none"
+                  style={{
+                    background: "var(--nt-bg)",
+                    border: "2px solid var(--nt-mid)",
+                    color: "var(--nt-dark)",
+                    fontSize: "1.5rem",
+                  }}
+                />
+                {seleccionado && (
+                  <p className="text-xs mt-1 text-center" style={{ color: "var(--nt-soft)" }}>
+                    Porción habitual: {seleccionado.porcion} g ({seleccionado.unidad})
+                  </p>
+                )}
+              </div>
+
+              {kcalPreview > 0 && (
+                <div className="text-center">
+                  <span className="text-2xl font-bold" style={{ color: "var(--nt-mid)" }}>
+                    {kcalPreview} kcal
+                  </span>
+                </div>
+              )}
+
+              <button
+                onClick={confirmar}
+                className="w-full py-3 rounded-xl font-bold text-sm"
+                style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}
+              >
+                Añadir al registro
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </>
+  )
+}
+
+// ─── Disclaimer ───────────────────────────────────────────────────────────────
+
+function Disclaimer() {
+  return (
+    <p className="mt-6 mx-4 text-center text-[11px]" style={{ color: "var(--nt-soft)" }}>
+      Orientativo, para adultos sanos. No sustituye a un médico o
+      dietista-nutricionista.
+    </p>
   )
 }
