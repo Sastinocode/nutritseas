@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Send,
   FileDown,
+  Share2,
   MoreVertical,
 } from "lucide-react"
 import { ALIMENTOS } from "@/data/alimentos"
@@ -1444,6 +1445,39 @@ function BottomSheetAlimento({
   )
 }
 
+// ─── Compartir / descargar PDF ───────────────────────────────────────────────
+
+function soportaCompartirArchivos(): boolean {
+  if (typeof navigator === "undefined") return false
+  if (!navigator.canShare) return false
+  try {
+    const f = new File(["x"], "test.pdf", { type: "application/pdf" })
+    return navigator.canShare({ files: [f] })
+  } catch {
+    return false
+  }
+}
+
+async function compartirPdf(bytes: Uint8Array, filename: string): Promise<void> {
+  const blob = new Blob([bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer], { type: "application/pdf" })
+  const file = new File([blob], filename, { type: "application/pdf" })
+  if (soportaCompartirArchivos()) {
+    try {
+      await navigator.share({ files: [file] })
+      return
+    } catch (err) {
+      if ((err as Error).name === "AbortError") return
+      // fall through to download on other errors
+    }
+  }
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 // ─── Modal Exportar PDF ───────────────────────────────────────────────────────
 
 function ModalExportarPdf({
@@ -1457,6 +1491,8 @@ function ModalExportarPdf({
   const [inclObjetivo, setInclObjetivo] = useState(false)
   const [generando, setGenerando] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const puedeCompartir = soportaCompartirArchivos()
 
   async function exportar() {
     setGenerando(true)
@@ -1480,13 +1516,7 @@ function ModalExportarPdf({
       const opciones: OpcionesPdf = { paraCompartir, incluirObjetivoMacros: inclObjetivo }
       const modelo = construirModeloPdf(menu, opciones)
       const bytes = await dibujarPdf(modelo)
-      const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement("a")
-      a.href = url
-      a.download = "diario-nutricional.pdf"
-      a.click()
-      URL.revokeObjectURL(url)
+      await compartirPdf(bytes as Uint8Array, "diario-nutricional.pdf")
       onClose()
     } catch {
       setError("Error al generar el PDF. Inténtalo de nuevo.")
@@ -1560,8 +1590,8 @@ function ModalExportarPdf({
           className="w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50"
           style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}
         >
-          <FileDown size={18} />
-          {generando ? "Generando PDF…" : "Descargar PDF"}
+          {puedeCompartir ? <Share2 size={18} /> : <FileDown size={18} />}
+          {generando ? "Generando PDF…" : puedeCompartir ? "Compartir PDF" : "Descargar PDF"}
         </button>
       </div>
     </>
@@ -1581,6 +1611,8 @@ function ModalExportarPdfMenu({
   const [inclObjetivo, setInclObjetivo] = useState(false)
   const [generando, setGenerando] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const puedeCompartir = soportaCompartirArchivos()
 
   async function exportar() {
     setGenerando(true); setError(null)
@@ -1603,12 +1635,9 @@ function ModalExportarPdfMenu({
       const opciones: OpcionesPdf = { paraCompartir, incluirObjetivoMacros: inclObjetivo }
       const modelo = construirModeloPdf(menuPdf, opciones)
       const bytes = await dibujarPdf(modelo)
-      const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement("a")
-      a.href = url
-      a.download = `menu-${menu.nombre.replace(/\s+/g, "-").toLowerCase()}.pdf`
-      a.click(); URL.revokeObjectURL(url); onClose()
+      const filename = `menu-${menu.nombre.replace(/\s+/g, "-").toLowerCase()}.pdf`
+      await compartirPdf(bytes as Uint8Array, filename)
+      onClose()
     } catch { setError("Error al generar el PDF. Inténtalo de nuevo.") }
     finally { setGenerando(false) }
   }
@@ -1653,8 +1682,8 @@ function ModalExportarPdfMenu({
           <button onClick={exportar} disabled={generando}
             className="w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50"
             style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}>
-            <FileDown size={18} />
-            {generando ? "Generando PDF…" : "Descargar PDF"}
+            {puedeCompartir ? <Share2 size={18} /> : <FileDown size={18} />}
+            {generando ? "Generando PDF…" : puedeCompartir ? "Compartir PDF" : "Descargar PDF"}
           </button>
         </div>
       </div>
