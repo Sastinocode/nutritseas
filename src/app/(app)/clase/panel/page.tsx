@@ -42,6 +42,38 @@ type MenuPendiente = {
   created_at: string
 }
 
+type Tarea = {
+  id: string
+  titulo: string
+  descripcion: string | null
+  tipo: string
+  xp_recompensa: number
+  fecha_limite: string | null
+  activa: boolean
+}
+
+type FormTarea = {
+  id?: string
+  titulo: string
+  descripcion: string
+  tipo: string
+  xp_recompensa: number
+  fecha_limite: string
+}
+
+const TIPOS_TAREA = [
+  { valor: "general", label: "General" },
+  { valor: "menu", label: "Menú (se entrega desde Mi dieta)" },
+]
+
+const FORM_VACIO: FormTarea = {
+  titulo: "",
+  descripcion: "",
+  tipo: "general",
+  xp_recompensa: 10,
+  fecha_limite: "",
+}
+
 function BarraXP({ xp, nivel }: { xp: number; nivel: number }) {
   const xpEnNivel = xp % 100
   return (
@@ -71,6 +103,10 @@ export default function PanelPage() {
   const [procesando, setProcesando] = useState<string | null>(null)
   const [logrosAlumnos, setLogrosAlumnos] = useState<Map<string, string[]>>(new Map())
   const [devolverState, setDevolverState] = useState<{ menuId: string; comentario: string } | null>(null)
+  const [tareas, setTareas] = useState<Tarea[]>([])
+  const [modalTarea, setModalTarea] = useState<FormTarea | null>(null)
+  const [confirmBorrar, setConfirmBorrar] = useState<string | null>(null)
+  const [guardandoTarea, setGuardandoTarea] = useState(false)
 
   const cargar = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser()
@@ -162,6 +198,14 @@ export default function PanelPage() {
       .eq("manual", true)
 
     setLogros(logrosData ?? [])
+
+    // Cargar todas las tareas (activas e inactivas)
+    const { data: tareasData } = await supabase
+      .from("tareas")
+      .select("id, titulo, descripcion, tipo, xp_recompensa, fecha_limite, activa")
+      .order("created_at", { ascending: false })
+
+    setTareas(tareasData ?? [])
   }, [router])
 
   useEffect(() => { cargar() }, [cargar])
@@ -229,6 +273,36 @@ export default function PanelPage() {
 
   async function asignarLogro(alumnoId: string, logroId: string) {
     await supabase.rpc("fn_asignar_logro", { p_alumno_id: alumnoId, p_logro_id: logroId })
+    await cargar()
+  }
+
+  async function guardarTarea(form: FormTarea) {
+    setGuardandoTarea(true)
+    const payload = {
+      titulo: form.titulo.trim(),
+      descripcion: form.descripcion.trim() || null,
+      tipo: form.tipo,
+      xp_recompensa: form.xp_recompensa,
+      fecha_limite: form.fecha_limite || null,
+    }
+    if (form.id) {
+      await supabase.from("tareas").update(payload).eq("id", form.id)
+    } else {
+      await supabase.from("tareas").insert({ ...payload, activa: true })
+    }
+    setModalTarea(null)
+    setGuardandoTarea(false)
+    await cargar()
+  }
+
+  async function toggleActivaTarea(id: string, activa: boolean) {
+    await supabase.from("tareas").update({ activa: !activa }).eq("id", id)
+    await cargar()
+  }
+
+  async function borrarTarea(id: string) {
+    await supabase.from("tareas").delete().eq("id", id)
+    setConfirmBorrar(null)
     await cargar()
   }
 
@@ -389,6 +463,128 @@ export default function PanelPage() {
         </section>
       )}
 
+      {/* Gestión de tareas */}
+      <section>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-sm font-bold" style={{ color: "var(--nt-dark)" }}>
+            📋 Gestión de tareas
+          </h2>
+          <button
+            onClick={() => setModalTarea({ ...FORM_VACIO })}
+            className="text-xs px-3 py-1.5 rounded-full font-semibold"
+            style={{ background: "var(--nt-mid)", color: "#fff" }}
+          >
+            + Nueva tarea
+          </button>
+        </div>
+
+        {tareas.length === 0 ? (
+          <p className="text-sm text-center py-6" style={{ color: "var(--nt-soft)" }}>
+            No hay tareas creadas. Crea la primera con el botón de arriba.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {tareas.map((t) => (
+              <div
+                key={t.id}
+                className="rounded-2xl p-4"
+                style={{
+                  background: "var(--nt-card)",
+                  border: "1px solid var(--nt-line)",
+                  opacity: t.activa ? 1 : 0.6,
+                }}
+              >
+                <div className="flex items-start gap-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-sm font-semibold truncate" style={{ color: "var(--nt-dark)" }}>
+                        {t.titulo}
+                      </p>
+                      <span
+                        className="text-xs px-2 py-0.5 rounded-full shrink-0"
+                        style={{ background: "var(--nt-bg)", color: "var(--nt-soft)" }}
+                      >
+                        +{t.xp_recompensa} XP
+                      </span>
+                      <span
+                        className="text-xs px-2 py-0.5 rounded-full shrink-0"
+                        style={{
+                          background: t.activa ? "var(--nt-gbg)" : "var(--nt-bg)",
+                          color: t.activa ? "var(--nt-g)" : "var(--nt-soft)",
+                        }}
+                      >
+                        {t.activa ? "Activa" : "Inactiva"}
+                      </span>
+                    </div>
+                    <p className="text-xs mt-0.5" style={{ color: "var(--nt-soft)" }}>
+                      {TIPOS_TAREA.find((tp) => tp.valor === t.tipo)?.label ?? t.tipo}
+                      {t.fecha_limite && ` · hasta ${new Date(t.fecha_limite).toLocaleDateString("es-ES")}`}
+                    </p>
+                  </div>
+                  <div className="flex gap-1 shrink-0">
+                    <button
+                      onClick={() =>
+                        setModalTarea({
+                          id: t.id,
+                          titulo: t.titulo,
+                          descripcion: t.descripcion ?? "",
+                          tipo: t.tipo,
+                          xp_recompensa: t.xp_recompensa,
+                          fecha_limite: t.fecha_limite ?? "",
+                        })
+                      }
+                      className="text-xs px-2 py-1 rounded-lg"
+                      style={{ background: "var(--nt-bg)", color: "var(--nt-soft)", border: "1px solid var(--nt-line)" }}
+                      title="Editar"
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      onClick={() => toggleActivaTarea(t.id, t.activa)}
+                      className="text-xs px-2 py-1 rounded-lg"
+                      style={{ background: "var(--nt-bg)", color: "var(--nt-soft)", border: "1px solid var(--nt-line)" }}
+                      title={t.activa ? "Desactivar" : "Activar"}
+                    >
+                      {t.activa ? "⏸️" : "▶️"}
+                    </button>
+                    <button
+                      onClick={() => setConfirmBorrar(t.id)}
+                      className="text-xs px-2 py-1 rounded-lg"
+                      style={{ background: "var(--nt-rbg)", color: "var(--nt-r)", border: "1px solid var(--nt-line)" }}
+                      title="Borrar"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                </div>
+
+                {confirmBorrar === t.id && (
+                  <div className="mt-3 flex gap-2 items-center">
+                    <p className="text-xs flex-1" style={{ color: "var(--nt-r)" }}>
+                      ¿Borrar «{t.titulo}»? No se puede deshacer.
+                    </p>
+                    <button
+                      onClick={() => borrarTarea(t.id)}
+                      className="text-xs px-3 py-1.5 rounded-lg font-semibold"
+                      style={{ background: "var(--nt-r)", color: "#fff" }}
+                    >
+                      Borrar
+                    </button>
+                    <button
+                      onClick={() => setConfirmBorrar(null)}
+                      className="text-xs px-3 py-1.5 rounded-lg"
+                      style={{ background: "var(--nt-bg)", color: "var(--nt-soft)", border: "1px solid var(--nt-line)" }}
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Ranking de alumnos */}
       <section>
         <h2 className="text-sm font-bold mb-3" style={{ color: "var(--nt-dark)" }}>
@@ -471,6 +667,124 @@ export default function PanelPage() {
           )}
         </div>
       </section>
+
+      {/* Modal crear/editar tarea */}
+      {modalTarea && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center p-4"
+          style={{ background: "rgba(0,0,0,0.5)" }}
+          onClick={() => setModalTarea(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-3xl p-6 space-y-4"
+            style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-base font-bold" style={{ color: "var(--nt-dark)" }}>
+              {modalTarea.id ? "Editar tarea" : "Nueva tarea"}
+            </h3>
+
+            {/* Título */}
+            <div>
+              <label className="text-xs font-semibold block mb-1" style={{ color: "var(--nt-soft)" }}>
+                Título *
+              </label>
+              <input
+                type="text"
+                value={modalTarea.titulo}
+                onChange={(e) => setModalTarea({ ...modalTarea, titulo: e.target.value })}
+                className="w-full text-sm px-3 py-2 rounded-xl"
+                style={{ background: "var(--nt-bg)", color: "var(--nt-dark)", border: "1px solid var(--nt-line)" }}
+                placeholder="p. ej. Menú equilibrado de 7 días"
+                autoFocus
+              />
+            </div>
+
+            {/* Descripción */}
+            <div>
+              <label className="text-xs font-semibold block mb-1" style={{ color: "var(--nt-soft)" }}>
+                Descripción (opcional)
+              </label>
+              <textarea
+                value={modalTarea.descripcion}
+                onChange={(e) => setModalTarea({ ...modalTarea, descripcion: e.target.value })}
+                className="w-full text-sm px-3 py-2 rounded-xl resize-none"
+                style={{ background: "var(--nt-bg)", color: "var(--nt-dark)", border: "1px solid var(--nt-line)" }}
+                rows={3}
+                placeholder="Instrucciones o criterios de evaluación..."
+              />
+            </div>
+
+            {/* Tipo */}
+            <div>
+              <label className="text-xs font-semibold block mb-1" style={{ color: "var(--nt-soft)" }}>
+                Tipo
+              </label>
+              <select
+                value={modalTarea.tipo}
+                onChange={(e) => setModalTarea({ ...modalTarea, tipo: e.target.value })}
+                className="w-full text-sm px-3 py-2 rounded-xl"
+                style={{ background: "var(--nt-bg)", color: "var(--nt-dark)", border: "1px solid var(--nt-line)" }}
+              >
+                {TIPOS_TAREA.map((tp) => (
+                  <option key={tp.valor} value={tp.valor}>
+                    {tp.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* XP */}
+            <div>
+              <label className="text-xs font-semibold block mb-1" style={{ color: "var(--nt-soft)" }}>
+                XP de recompensa
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={500}
+                value={modalTarea.xp_recompensa}
+                onChange={(e) => setModalTarea({ ...modalTarea, xp_recompensa: Number(e.target.value) })}
+                className="w-full text-sm px-3 py-2 rounded-xl"
+                style={{ background: "var(--nt-bg)", color: "var(--nt-dark)", border: "1px solid var(--nt-line)" }}
+              />
+            </div>
+
+            {/* Fecha límite */}
+            <div>
+              <label className="text-xs font-semibold block mb-1" style={{ color: "var(--nt-soft)" }}>
+                Fecha límite (opcional)
+              </label>
+              <input
+                type="date"
+                value={modalTarea.fecha_limite}
+                onChange={(e) => setModalTarea({ ...modalTarea, fecha_limite: e.target.value })}
+                className="w-full text-sm px-3 py-2 rounded-xl"
+                style={{ background: "var(--nt-bg)", color: "var(--nt-dark)", border: "1px solid var(--nt-line)" }}
+              />
+            </div>
+
+            {/* Botones */}
+            <div className="flex gap-3 pt-2">
+              <button
+                onClick={() => guardarTarea(modalTarea)}
+                disabled={guardandoTarea || !modalTarea.titulo.trim()}
+                className="flex-1 text-sm py-2.5 rounded-xl font-semibold disabled:opacity-50"
+                style={{ background: "var(--nt-mid)", color: "#fff" }}
+              >
+                {guardandoTarea ? "Guardando…" : modalTarea.id ? "Guardar cambios" : "Crear tarea"}
+              </button>
+              <button
+                onClick={() => setModalTarea(null)}
+                className="text-sm px-5 py-2.5 rounded-xl"
+                style={{ background: "var(--nt-bg)", color: "var(--nt-soft)", border: "1px solid var(--nt-line)" }}
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
