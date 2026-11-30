@@ -107,6 +107,28 @@ describe("construirModeloPdf", () => {
     expect(otrosSeccion?.items.some(i => i.nombre === "Alimento no disponible")).toBe(true)
   })
 
+  it("conserva tildes y ñ en nombres del modelo", () => {
+    const menu: MenuParaPdf = {
+      id: "tilde",
+      nombre: "Menú con tilde",
+      alumnoNombre: "Álvaro Peñón",
+      dias: [{
+        dia: 2,
+        comidas: [{ nombre: "Desayuno", items: [{
+          nombre: "Plátano",
+          emoji: "🍌",
+          grupo: "Frutas",
+          gramos: 100,
+          nutrPor100g: { kcal: 89, p: 1.1, c: 23, g: 0.3, fib: 2.6, azuc: 2.3, sat: 0.1, fe: 0.3, ca: 5, mg: 27, k: 358, na: 1, vc: 8.7, vd: 0, b12: 0 },
+        }] }],
+      }],
+    }
+    const modelo = construirModeloPdf(menu, { paraCompartir: false, incluirObjetivoMacros: false })
+    expect(modelo.nombreMenu).toBe("Menú con tilde")
+    expect(modelo.alumnoNombre).toBe("Álvaro Peñón")
+    expect(modelo.dias[0].comidas[0].items[0].nombre).toBe("Plátano")
+  })
+
   it("respeta el orden fijo de secciones en la lista de la compra", () => {
     const itemVerdura: ItemMenuResuelto = {
       nombre: "Lechuga",

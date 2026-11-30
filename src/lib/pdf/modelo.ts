@@ -22,11 +22,17 @@ export type DiaMenu = {
   comidas: ComidaMenu[]
 }
 
+export type Suplemento = {
+  nombre: string
+  nota: string
+}
+
 export type MenuParaPdf = {
   id: string
   nombre: string
   alumnoNombre?: string
   dias: DiaMenu[]
+  suplementos?: Suplemento[]
 }
 
 export type OpcionesPdf = {
@@ -69,6 +75,7 @@ export type ModeloPdf = {
     media: NutriTotal
   }
   listaCompra: Array<{ seccion: string; items: FilaCompra[] }>
+  suplementos: Suplemento[]
 }
 
 // ─── Helpers internos ─────────────────────────────────────────────────────────
@@ -172,5 +179,6 @@ export function construirModeloPdf(menu: MenuParaPdf, opciones: OpcionesPdf): Mo
     dias,
     resumenSemanal: { porDia, media },
     listaCompra,
+    suplementos: menu.suplementos ?? [],
   }
 }
