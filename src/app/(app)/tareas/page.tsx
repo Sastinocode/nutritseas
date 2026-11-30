@@ -49,12 +49,16 @@ function FormularioEntrega({
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) { setError("No autenticado."); setCargando(false); return }
 
-    const { error: err } = await supabase.from("entregas").insert({
-      tarea_id: tarea.id,
-      alumno_id: user.id,
-      contenido: contenido.trim(),
-      estado: "enviada",
-    })
+    // upsert: al reenviar una entrega devuelta ya existe la fila (única por alumno y tarea)
+    const { error: err } = await supabase.from("entregas").upsert(
+      {
+        tarea_id: tarea.id,
+        alumno_id: user.id,
+        contenido: contenido.trim(),
+        estado: "enviada",
+      },
+      { onConflict: "alumno_id,tarea_id" }
+    )
 
     if (err) {
       setError("Error al enviar: " + err.message)
