@@ -52,4 +52,15 @@ describe("ProductCard", () => {
     expect(screen.getByText(/ODbL/)).toBeTruthy()
     expect(screen.getByText(/médico o dietista/)).toBeTruthy()
   })
+
+  it("7. sección semáforo FSA visible", () => {
+    render(<ProductCard producto={BASE} onAnadir={vi.fn()} onVolver={vi.fn()} />)
+    expect(screen.getByText(/Semáforo FSA/i)).toBeTruthy()
+  })
+
+  it("8. aviso EFSA visible cuando hay aditivos", () => {
+    const conAditivo: ProductoOFF = { ...BASE, aditivos: ["E407"] }
+    render(<ProductCard producto={conAditivo} onAnadir={vi.fn()} onVolver={vi.fn()} />)
+    expect(screen.getAllByText(/EFSA/).length).toBeGreaterThan(0)
+  })
 })
