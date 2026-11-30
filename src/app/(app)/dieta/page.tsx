@@ -223,11 +223,15 @@ export default function DietaPage() {
   const [tab, setTab] = useState<Tab>("hoy")
   const [diario, setDiario] = useState<DiarioDieta>({})
   const [bottomSheet, setBottomSheet] = useState(false)
+  const [mostrarGuia, setMostrarGuia] = useState(false)
   const perfil = useNutriStore((s) => s.perfil)
   const esMenor = perfil.edad !== null && perfil.edad < 18
 
   useEffect(() => {
     setDiario(leerDiario())
+    try {
+      if (!localStorage.getItem("nt_onboarding_v1")) setMostrarGuia(true)
+    } catch {}
   }, [])
 
   const hoy = fechaISO()
@@ -359,6 +363,13 @@ export default function DietaPage() {
           esMenor={esMenor}
         />
       )}
+
+      {mostrarGuia && (
+        <GuiaOnboarding onClose={() => {
+          try { localStorage.setItem("nt_onboarding_v1", "1") } catch {}
+          setMostrarGuia(false)
+        }} />
+      )}
     </div>
   )
 }
@@ -488,11 +499,14 @@ function TabHoy({
 
       {/* Lista o estado vacío */}
       {entradas.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center gap-3 px-6">
-          <span className="text-5xl">🍽️</span>
-          <p className="text-sm text-center" style={{ color: "var(--nt-soft)" }}>
-            Pulsa <strong style={{ color: "var(--nt-dark)" }}>+</strong> para
-            añadir el primer alimento del día
+        <div className="mt-10 flex flex-col items-center gap-4 px-6 text-center">
+          <span className="text-5xl">🌅</span>
+          <p className="font-semibold text-sm" style={{ color: "var(--nt-dark)" }}>
+            Empieza por tu desayuno
+          </p>
+          <p className="text-sm" style={{ color: "var(--nt-soft)" }}>
+            Pulsa el botón <strong style={{ color: "var(--nt-mid)" }}>+</strong> y
+            busca lo que has comido. Las calorías y macros se calculan solos.
           </p>
         </div>
       ) : (
@@ -1675,7 +1689,7 @@ function ModalExportarPdfMenu({
             <FileDown size={18} style={{ color: "var(--nt-mid)" }} />
             <div className="font-bold text-sm truncate" style={{ color: "var(--nt-dark)" }}>PDF · {menu.nombre}</div>
           </div>
-          <button onClick={onClose} style={{ color: "var(--nt-soft)" }}><X size={20} /></button>
+          <button onClick={onClose} aria-label="Cerrar" style={{ color: "var(--nt-soft)" }}><X size={20} /></button>
         </div>
         <div className="overflow-y-auto px-4 py-5 space-y-4">
           <div className="flex items-center justify-between gap-3">
@@ -1723,5 +1737,84 @@ function Disclaimer() {
       Orientativo, para adultos sanos. No sustituye a un médico o
       dietista-nutricionista.
     </p>
+  )
+}
+
+// ─── Guía de primer uso ───────────────────────────────────────────────────────
+
+const GUIA_SLIDES = [
+  {
+    emoji: "📋",
+    titulo: "Tu diario de comidas",
+    texto: "Registra todo lo que comes cada día. Mi dieta calcula calorías y macros al instante.",
+  },
+  {
+    emoji: "➕",
+    titulo: "Añade lo que comes",
+    texto: "Pulsa el botón + para buscar alimentos o suplementos. También puedes escanear el código de barras de cualquier producto.",
+  },
+  {
+    emoji: "📤",
+    titulo: "Exporta y entrega",
+    texto: "En Resumen exporta tu diario en PDF. En Entregar envíaselo al profe como tarea cuando te lo pida.",
+  },
+]
+
+function GuiaOnboarding({ onClose }: { onClose: () => void }) {
+  const [slide, setSlide] = useState(0)
+  const ultimo = slide === GUIA_SLIDES.length - 1
+  const s = GUIA_SLIDES[slide]
+
+  return (
+    <>
+      <div className="fixed inset-0 z-50" style={{ background: "rgba(0,0,0,0.6)" }} />
+      <div
+        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl px-6 pt-6 pb-10 flex flex-col items-center gap-5"
+        style={{ background: "var(--nt-card)" }}
+        role="dialog"
+        aria-label="Guia de primer uso"
+      >
+        {/* Indicadores de paso */}
+        <div className="flex gap-2">
+          {GUIA_SLIDES.map((_, i) => (
+            <div
+              key={i}
+              className="h-1.5 rounded-full transition-all"
+              style={{
+                width: i === slide ? "24px" : "8px",
+                background: i === slide ? "var(--nt-mid)" : "var(--nt-line)",
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="text-6xl">{s.emoji}</div>
+        <h2 className="font-bold text-lg text-center" style={{ color: "var(--nt-dark)" }}>
+          {s.titulo}
+        </h2>
+        <p className="text-sm text-center leading-relaxed" style={{ color: "var(--nt-soft)" }}>
+          {s.texto}
+        </p>
+
+        <div className="w-full flex flex-col gap-3 mt-2">
+          <button
+            onClick={() => { if (ultimo) onClose(); else setSlide(i => i + 1) }}
+            className="w-full py-3 rounded-xl font-bold text-sm"
+            style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}
+          >
+            {ultimo ? "¡Empezar!" : "Siguiente →"}
+          </button>
+          {!ultimo && (
+            <button
+              onClick={onClose}
+              className="text-xs"
+              style={{ color: "var(--nt-soft)" }}
+            >
+              Saltar introduccion
+            </button>
+          )}
+        </div>
+      </div>
+    </>
   )
 }
