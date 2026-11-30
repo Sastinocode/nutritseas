@@ -19,9 +19,9 @@ const DET_COLS = [
   { label: "Alimento",    w: 72 },
   { label: "g",           w: 17 },
   { label: "kcal",        w: 22 },
-  { label: "Prot.",       w: 19 },
-  { label: "HC",          w: 19 },
-  { label: "Grasas",      w: 19 },
+  { label: "Prot.",       w: 18 },
+  { label: "HC",          w: 18 },
+  { label: "Grasas",      w: 18 },
   { label: "Fibra",       w: 14 },
 ]
 
@@ -127,13 +127,18 @@ function _portada(doc: Doc, modelo: ModeloPdf) {
   doc.setFont("helvetica", "bold")
   doc.setFontSize(16)
   doc.setTextColor(255, 255, 255)
-  doc.text(trunc(modelo.nombreMenu, 40), M, 36)
+  const titleLines: string[] = (doc.splitTextToSize(modelo.nombreMenu, contentW) as string[]).slice(0, 3)
+  const titleStartY = 29
+  const titleLineH = 6.5
+  doc.text(titleLines, M, titleStartY)
 
   if (!modelo.opciones.paraCompartir && modelo.alumnoNombre) {
+    const lastTitleY = titleStartY + (titleLines.length - 1) * titleLineH
+    const alumnoY = Math.min(50, Math.max(46, lastTitleY + 7))
     doc.setFont("helvetica", "normal")
     doc.setFontSize(9)
     doc.setTextColor(220, 205, 235)
-    doc.text(modelo.alumnoNombre, M, 46)
+    doc.text(modelo.alumnoNombre, M, alumnoY)
   }
 
   let y = 62
@@ -278,7 +283,7 @@ function _vistaSemanal(doc: Doc, modelo: ModeloPdf) {
 
       if (!diaModelo) {
         doc.setFont("helvetica", "italic")
-        doc.setFontSize(5.5)
+        doc.setFontSize(7)
         cText(doc, TEMA.soft)
         doc.text("Sin planif.", cx + 1, ry + 6)
         continue
@@ -286,31 +291,32 @@ function _vistaSemanal(doc: Doc, modelo: ModeloPdf) {
 
       const comida = diaModelo.comidas.find(c => c.nombre === comidaNombre)
       if (!comida || comida.items.length === 0) {
-        doc.setFontSize(5)
+        doc.setFontSize(6)
         cText(doc, [200, 195, 205] as RGB)
         doc.text("—", cx + colDia / 2, ry + 6, { align: "center" })
         continue
       }
 
-      const maxItems = Math.max(1, Math.floor((rowH - 8) / 3.3))
+      const itemLineH = 3.5
+      const maxItems = Math.max(1, Math.floor((rowH - 9) / itemLineH))
       const toShow = comida.items.slice(0, maxItems)
       doc.setFont("helvetica", "normal")
-      doc.setFontSize(5.5)
+      doc.setFontSize(7)
       cText(doc, TEMA.ink)
-      let ly = ry + 4.5
+      let ly = ry + 5
       for (const item of toShow) {
-        doc.text(trunc(item.nombre, Math.floor(colDia / 1.55)), cx + 1, ly)
-        ly += 3.3
+        doc.text(trunc(item.nombre, Math.floor(colDia / 1.65)), cx + 1, ly)
+        ly += itemLineH
       }
       if (comida.items.length > maxItems) {
         cText(doc, TEMA.soft)
-        doc.setFontSize(5)
+        doc.setFontSize(6)
         doc.text("+" + (comida.items.length - maxItems) + " más", cx + 1, ly)
       }
 
       // kcal de la comida al pie de la celda
       doc.setFont("helvetica", "bold")
-      doc.setFontSize(5.5)
+      doc.setFontSize(7)
       cText(doc, TEMA.mid)
       doc.text(Math.round(comida.totales.kcal) + " kcal", cx + 1, ry + rowH - 2)
     }
@@ -545,8 +551,25 @@ function _detalleDia(doc: Doc, dia: DiaModelo, objetivoKcal?: number) {
 
 type MicroLike = { p: number; fib: number; vc: number; vd: number; ca: number; b12: number }
 
-function _generarConsejos(media: MicroLike): string[] {
+function _generarConsejos(modelo: ModeloPdf): string[] {
+  const { porDia, media } = modelo.resumenSemanal
+  const objetivo = modelo.opciones.objetivoKcal
   const c: string[] = []
+
+  // Semáforo real de kcal por día
+  const diasConDatos = porDia.filter(d => d.totales.kcal > 0)
+  if (diasConDatos.length > 0) {
+    const diasAmbar = diasConDatos.filter(d => semaforoKcal(d.totales.kcal, objetivo) === "ambar")
+    const diasRojo  = diasConDatos.filter(d => semaforoKcal(d.totales.kcal, objetivo) === "rojo")
+    if (diasRojo.length > 0) {
+      const nombres = diasRojo.map(d => DIAS_C[d.dia] ?? ("Día " + (d.dia + 1))).join(", ")
+      c.push("Los días " + nombres + " están fuera del rango calórico (rojo). Una ingesta muy alejada del objetivo afecta el rendimiento y la recuperación; revisa cantidades y grupos de alimentos.")
+    } else if (diasAmbar.length > 0) {
+      const nombres = diasAmbar.map(d => DIAS_C[d.dia] ?? ("Día " + (d.dia + 1))).join(", ")
+      c.push("Los días " + nombres + " están en zona de revisión calórica (ámbar). Ajusta ligeramente las raciones para acercarte al objetivo diario.")
+    }
+  }
+
   if (media.p < 60) c.push("La proteína media es baja (< 60 g/día). Incluye más huevos, legumbres, carne magra o pescado.")
   if (media.fib < 20) c.push("La fibra está por debajo de 25 g/día. Suma más frutas, verduras y cereales integrales.")
   if (media.vc < 45) c.push("La vitamina C es baja. Añade fruta fresca a diario: cítricos, kiwi o fresas.")
@@ -804,7 +827,7 @@ function _resumenSemanal(doc: Doc, modelo: ModeloPdf) {
     doc.text("Consejos", M, y)
     y += 7
 
-    const consejos = _generarConsejos(media)
+    const consejos = _generarConsejos(modelo)
     for (const consejo of consejos) {
       if (y > BOTTOM - 12) break
       cFill(doc, TEMA.mid)
@@ -876,7 +899,7 @@ function _listaCompra(doc: Doc, modelo: ModeloPdf) {
     doc.setFontSize(8.5)
     doc.setTextColor(255, 255, 255)
     doc.text(seccion, M + 3, y + 5)
-    y += 9
+    y += 11   // 7mm barra + 4mm padding → checkbox no queda tapado
 
     const col1 = items.filter((_, i) => i % 2 === 0)
     const col2 = items.filter((_, i) => i % 2 === 1)
