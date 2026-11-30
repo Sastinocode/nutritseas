@@ -39,6 +39,13 @@ export default function AuthPage() {
     const nombre = (form.get("nombre") as string).trim()
     const email = form.get("email") as string
     const password = form.get("password") as string
+
+    if (nombre.split(/\s+/).length < 2) {
+      setError("Escribe tu nombre y apellidos (p. ej. Ana García).")
+      setCargando(false)
+      return
+    }
+
     const supabase = createClient()
 
     // El perfil (alumno, activo) lo crea un trigger de Supabase al registrarse.
