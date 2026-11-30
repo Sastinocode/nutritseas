@@ -111,3 +111,9 @@ body {
 
 /* Scrollbar fina en Firefox */
 * { scrollbar-width: thin; }
+
+/* iOS Safari amplía la página al tocar un campo con letra menor de 16 px y no vuelve a reducirla:
+   la barra inferior de navegación quedaba fuera de la pantalla tras iniciar sesión. */
+@media (max-width: 1023px) {
+  input, select, textarea { font-size: 16px !important; }
+}

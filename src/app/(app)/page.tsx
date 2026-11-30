@@ -1,48 +1,71 @@
 import Link from "next/link";
-import { BookOpen, UtensilsCrossed, FlaskConical, Trophy, GraduationCap, Calculator } from "lucide-react";
 
 const MODULOS = [
   {
     href: "/aprende",
     emoji: "📚",
-    Icon: BookOpen,
     titulo: "Aprende",
     descripcion: "Nutrientes, macros, micros e hidratación. La base que necesitas."
   },
   {
+    href: "/dieta",
+    emoji: "🥗",
+    titulo: "Mi dieta",
+    descripcion: "Crea tus menús de la semana, escanea productos y expórtalos en PDF."
+  },
+  {
     href: "/menus",
     emoji: "🍽️",
-    Icon: UtensilsCrossed,
     titulo: "Menús y timing",
     descripcion: "Platos de ejemplo, timing de entreno y guía para competición."
   },
   {
     href: "/suplementos",
     emoji: "💊",
-    Icon: FlaskConical,
     titulo: "Suplementos",
     descripcion: "Semáforo de evidencia, checklist y detector de bulos."
   },
   {
+    href: "/laboratorio",
+    emoji: "🔬",
+    titulo: "Laboratorio",
+    descripcion: "Explora y compara alimentos, y crea tus propios platos."
+  },
+  {
+    href: "/plato",
+    emoji: "🥘",
+    titulo: "Mi plato",
+    descripcion: "Monta un plato equilibrado por sectores y descárgalo."
+  },
+  {
     href: "/retos",
     emoji: "🏆",
-    Icon: Trophy,
     titulo: "Retos y quiz",
-    descripcion: "Pon a prueba lo aprendido con 15 preguntas y el juego de mitos."
+    descripcion: "Pon a prueba lo aprendido con el quiz, los mitos y el reto de las estaciones."
+  },
+  {
+    href: "/jardin",
+    emoji: "🌱",
+    titulo: "Jardín",
+    descripcion: "Riega cada día los grupos de alimentos y mira cómo crecen."
   },
   {
     href: "/calcular",
     emoji: "🧮",
-    Icon: Calculator,
     titulo: "Calcula",
     descripcion: "Tu gasto energético y macros con la fórmula Mifflin-St Jeor."
   },
   {
+    href: "/tareas",
+    emoji: "📋",
+    titulo: "Tareas",
+    descripcion: "Tus tareas de clase y el estado de cada entrega."
+  },
+  {
     href: "/clase",
     emoji: "🎓",
-    Icon: GraduationCap,
     titulo: "Clase",
-    descripcion: "Modo profesor: presentaciones y recursos para el aula."
+    descripcion: "Clasificación de la clase: XP, niveles y logros."
   }
 ];
 
@@ -91,7 +114,7 @@ export default function HomePage() {
         style={{ color: "var(--nt-soft)" }}
       >
         Orientativo para adultos sanos. No sustituye a un médico o dietista-nutricionista.
-        Los datos que introduces quedan solo en tu dispositivo.
+        Tu peso, talla y edad se quedan en tu móvil.
       </p>
     </div>
   );
