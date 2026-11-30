@@ -18,4 +18,9 @@ export const TEMA = {
   carb:  [249, 168,  37] as RGB,  // --nt-carb  #F9A825
   prot:  [230,  74,  25] as RGB,  // --nt-prot  #E64A19
   fat:   [30,  136, 229] as RGB,  // --nt-fat   #1E88E5
+  fibra: [67,  160,  71] as RGB,  // --nt-green #43A047
+  light: [244, 236, 247] as RGB,  // --nt-light #F4ECF7
+  verdeBg: [232, 245, 233] as RGB, // --nt-gbg  #E8F5E9
+  ambarBg: [255, 244, 214] as RGB, // --nt-abg  #FFF4D6
+  rojoBg:  [253, 237, 236] as RGB, // --nt-rbg  #FDEDEC
 } as const
