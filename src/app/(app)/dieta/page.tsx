@@ -29,6 +29,8 @@ import { calcularObjetivo, calcularMacros } from "@/lib/nutricion"
 import type { Macros } from "@/lib/nutricion"
 import { createClient } from "@/lib/supabase/client"
 import type { MenuParaPdf, ItemMenuResuelto, OpcionesPdf } from "@/lib/pdf/modelo"
+import BarcodeScanner from "@/components/escaner/BarcodeScanner"
+import type { ProductoOFF } from "@/lib/openfoodfacts"
 
 const supabase = createClient()
 
@@ -45,6 +47,8 @@ type DiarioDieta = Record<string, EntradaDieta[]>
 // ─── localStorage helpers ─────────────────────────────────────────────────────
 
 const LS_KEY = "nt_diario_v1"
+const LS_ESCANEADOS = "nt_escaneados_productos_v1"
+const LS_HISTORIAL_SCAN = "nt_historial_escaner_v1"
 
 function leerDiario(): DiarioDieta {
   try {
@@ -59,6 +63,20 @@ function guardarDiario(d: DiarioDieta) {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify(d))
   } catch {}
+}
+
+function resolverAlimento(id: string): Alimento | null {
+  const base = ALIMENTOS.find(x => x.id === id)
+  if (base) return base
+  if (!id.startsWith("off_")) return null
+  try {
+    const store: Record<string, Alimento> = JSON.parse(
+      localStorage.getItem(LS_ESCANEADOS) ?? "{}"
+    )
+    return store[id] ?? null
+  } catch {
+    return null
+  }
 }
 
 function fechaISO(d = new Date()): string {
@@ -87,7 +105,7 @@ function diarioAMenuPdf(diario: DiarioDieta): MenuParaPdf {
     const items: ItemMenuResuelto[] = entradas
       .filter(e => !e.suplementoId && !!e.alimentoId)
       .flatMap(e => {
-        const a = ALIMENTOS.find(x => x.id === e.alimentoId)
+        const a = resolverAlimento(e.alimentoId)
         if (!a) return []
         return [{
           nombre: a.nombre,
@@ -166,7 +184,7 @@ function calcTotales(entradas: EntradaDieta[]) {
   const items = entradas
     .filter((e) => !e.suplementoId && e.alimentoId)
     .flatMap((e) => {
-      const a = ALIMENTOS.find((x) => x.id === e.alimentoId)
+      const a = resolverAlimento(e.alimentoId)
       return a ? [{ alimento: a, gramos: e.gramos }] : []
     })
 
@@ -247,6 +265,35 @@ export default function DietaPage() {
     guardarDiario(updated)
   }
 
+  function handleAnadirEscaneado(prod: ProductoOFF, gramos: number) {
+    const id = `off_${prod.barcode}`
+    const alimento: Alimento = {
+      id,
+      nombre: prod.nombre + (prod.marca ? ` · ${prod.marca}` : ""),
+      emoji: "🏷️",
+      grupo: "Otros",
+      kcal: prod.kcal, p: prod.p, c: prod.c, g: prod.g,
+      fib: prod.fib, azuc: prod.azuc, sat: prod.sat, na: prod.na,
+      fe: 0, ca: 0, mg: 0, k: 0, vc: 0, vd: 0, b12: 0,
+      porcion: prod.porcion ?? 100,
+      unidad: "g",
+    }
+    try {
+      const store: Record<string, Alimento> = JSON.parse(
+        localStorage.getItem(LS_ESCANEADOS) ?? "{}"
+      )
+      store[id] = alimento
+      localStorage.setItem(LS_ESCANEADOS, JSON.stringify(store))
+
+      const hist: string[] = JSON.parse(
+        localStorage.getItem(LS_HISTORIAL_SCAN) ?? "[]"
+      )
+      const updated = [prod.barcode, ...hist.filter(b => b !== prod.barcode)].slice(0, 20)
+      localStorage.setItem(LS_HISTORIAL_SCAN, JSON.stringify(updated))
+    } catch {}
+    addEntrada(id, gramos)
+  }
+
   return (
     <div style={{ background: "var(--nt-bg)" }}>
       {/* Tabs bar */}
@@ -281,7 +328,7 @@ export default function DietaPage() {
       )}
       {tab === "semana" && <TabSemana diario={diario} />}
       {tab === "alimentos" && <TabAlimentos />}
-      {tab === "escanear" && <TabEscanear />}
+      {tab === "escanear" && <BarcodeScanner onProductoAnadido={handleAnadirEscaneado} />}
       {tab === "resumen" && <TabResumen entradas={entradasHoy} diario={diario} />}
       {tab === "entregar" && <TabEntregar totalesHoy={calcTotales(entradasHoy)} />}
 
@@ -717,29 +764,6 @@ function TabAlimentos() {
           </div>
         </div>
       ))}
-    </div>
-  )
-}
-
-// ─── Tab Escanear ─────────────────────────────────────────────────────────────
-
-function TabEscanear() {
-  return (
-    <div className="pb-24 flex flex-col items-center justify-center min-h-[55vh] px-6 gap-5">
-      <div
-        className="w-20 h-20 rounded-full flex items-center justify-center"
-        style={{ background: "var(--nt-card)", border: "2px dashed var(--nt-line)" }}
-      >
-        <Scan size={32} style={{ color: "var(--nt-soft)" }} />
-      </div>
-      <h2 className="text-lg font-bold" style={{ color: "var(--nt-dark)" }}>
-        Escaneo de código de barras
-      </h2>
-      <p className="text-sm text-center max-w-xs" style={{ color: "var(--nt-soft)" }}>
-        Esta función llegará en la próxima actualización. Por ahora busca el
-        alimento manualmente en la pestaña{" "}
-        <strong style={{ color: "var(--nt-dark)" }}>Alimentos</strong>.
-      </p>
     </div>
   )
 }
