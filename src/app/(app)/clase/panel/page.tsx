@@ -62,14 +62,14 @@ type FormTarea = {
 }
 
 const TIPOS_TAREA = [
-  { valor: "general", label: "General" },
+  { valor: "manual", label: "General" },
   { valor: "menu", label: "Menú (se entrega desde Mi dieta)" },
 ]
 
 const FORM_VACIO: FormTarea = {
   titulo: "",
   descripcion: "",
-  tipo: "general",
+  tipo: "manual",
   xp_recompensa: 10,
   fecha_limite: "",
 }
