@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
-import { Trash2 } from "lucide-react"
+import { Trash2, Search } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { coherenciaEnergetica } from "@/lib/nutricion"
 
@@ -30,6 +30,11 @@ export function TabAlimentos() {
   const [form, setForm]           = useState(EMPTY)
   const [loading, setLoading]     = useState(true)
   const [saving, setSaving]       = useState(false)
+  const [buscar, setBuscar]       = useState("")
+
+  const filtrados = buscar.trim()
+    ? alimentos.filter(a => a.nombre.toLowerCase().includes(buscar.toLowerCase()))
+    : alimentos
 
   async function load() {
     const sb = createClient()
@@ -70,7 +75,7 @@ export function TabAlimentos() {
     <div className="space-y-4">
       {/* Formulario */}
       <div
-        className="rounded-xl p-4 border space-y-3"
+        className="rounded-xl p-5 border space-y-4"
         style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
       >
         <h3 className="font-semibold text-sm" style={{ color: "var(--nt-dark)" }}>
@@ -115,41 +120,62 @@ export function TabAlimentos() {
           Aún no tienes alimentos propios
         </p>
       ) : (
-        <div className="space-y-2">
-          {alimentos.map(a => (
-            <div
-              key={a.id}
-              className="rounded-xl p-3 border flex items-center gap-3"
-              style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
-            >
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium truncate" style={{ color: "var(--nt-dark)" }}>
-                    {a.nombre}
-                  </span>
-                  <span
-                    className="text-[10px] px-1.5 py-0.5 rounded-full shrink-0"
-                    style={a.coherencia_ok
-                      ? { background: "var(--nt-gbg)", color: "var(--nt-g)" }
-                      : { background: "var(--nt-abg)", color: "var(--nt-a)" }
-                    }
+        <div className="space-y-3">
+          <div className="relative">
+            <Search
+              size={15}
+              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              style={{ color: "var(--nt-soft)" }}
+            />
+            <input
+              placeholder="Buscar alimento…"
+              value={buscar}
+              onChange={e => setBuscar(e.target.value)}
+              style={{ ...inputSt, width: "100%", paddingLeft: "2rem" }}
+            />
+          </div>
+          {filtrados.length === 0 ? (
+            <p className="text-sm text-center py-3" style={{ color: "var(--nt-soft)" }}>
+              Sin resultados para «{buscar}»
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {filtrados.map(a => (
+                <div
+                  key={a.id}
+                  className="rounded-xl p-3 border flex items-center gap-3"
+                  style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium truncate" style={{ color: "var(--nt-dark)" }}>
+                        {a.nombre}
+                      </span>
+                      <span
+                        className="text-[10px] px-1.5 py-0.5 rounded-full shrink-0"
+                        style={a.coherencia_ok
+                          ? { background: "var(--nt-gbg)", color: "var(--nt-g)" }
+                          : { background: "var(--nt-abg)", color: "var(--nt-a)" }
+                        }
+                      >
+                        {a.coherencia_ok ? "OK" : "Rev."}
+                      </span>
+                    </div>
+                    <div className="text-xs mt-0.5" style={{ color: "var(--nt-soft)" }}>
+                      {a.kcal} kcal · P {a.p} g · H {a.h} g · G {a.g} g
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => del(a.id)}
+                    style={{ color: "var(--nt-soft)", minHeight: 44, minWidth: 44, display: "flex", alignItems: "center", justifyContent: "center" }}
+                    aria-label="Eliminar"
                   >
-                    {a.coherencia_ok ? "OK" : "Rev."}
-                  </span>
+                    <Trash2 size={16} />
+                  </button>
                 </div>
-                <div className="text-xs mt-0.5" style={{ color: "var(--nt-soft)" }}>
-                  {a.kcal} kcal · P {a.p} g · H {a.h} g · G {a.g} g
-                </div>
-              </div>
-              <button
-                onClick={() => del(a.id)}
-                style={{ color: "var(--nt-soft)", minHeight: 44, minWidth: 44, display: "flex", alignItems: "center", justifyContent: "center" }}
-                aria-label="Eliminar"
-              >
-                <Trash2 size={16} />
-              </button>
+              ))}
             </div>
-          ))}
+          )}
         </div>
       )}
     </div>

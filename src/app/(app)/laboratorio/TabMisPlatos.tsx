@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
-import { Trash2, Send, Undo2 } from "lucide-react"
+import { Trash2, Send, Undo2, Search } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 
 type Plato = {
@@ -29,9 +29,19 @@ const ESTADO_COLOR: Record<string, { bg: string; color: string }> = {
   rechazado: { bg: "var(--nt-rbg)", color: "var(--nt-r)"    },
 }
 
+const inputSt = {
+  background: "var(--nt-bg)",
+  border: "1px solid var(--nt-line)",
+  color: "var(--nt-dark)",
+  borderRadius: "0.75rem",
+  padding: "0.5rem 0.75rem",
+  fontSize: "0.875rem",
+}
+
 export function TabMisPlatos() {
   const [platos, setPlatos]   = useState<Plato[]>([])
   const [loading, setLoading] = useState(true)
+  const [buscar, setBuscar]   = useState("")
 
   async function load() {
     const { data } = await createClient()
@@ -74,9 +84,31 @@ export function TabMisPlatos() {
     </p>
   )
 
+  const filtrados = buscar.trim()
+    ? platos.filter(p => p.nombre.toLowerCase().includes(buscar.toLowerCase()))
+    : platos
+
   return (
     <div className="space-y-3">
-      {platos.map(p => {
+      <div className="relative">
+        <Search
+          size={15}
+          className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          style={{ color: "var(--nt-soft)" }}
+        />
+        <input
+          placeholder="Buscar plato…"
+          value={buscar}
+          onChange={e => setBuscar(e.target.value)}
+          style={{ ...inputSt, width: "100%", paddingLeft: "2rem" }}
+        />
+      </div>
+      {filtrados.length === 0 && (
+        <p className="text-sm text-center py-3" style={{ color: "var(--nt-soft)" }}>
+          Sin resultados para «{buscar}»
+        </p>
+      )}
+      {filtrados.map(p => {
         const c = ESTADO_COLOR[p.estado_aprobacion] ?? ESTADO_COLOR.borrador
         return (
           <div
