@@ -196,32 +196,38 @@ export default function CalcularPage() {
             </div>
           )}
 
-          {/* Tarjetas energía */}
-          <div className="grid grid-cols-3 gap-3">
-            {[
-              { label: "Metabolismo basal", value: resultado.mb, sub: "MB (en reposo)" },
-              { label: "Gasto total", value: resultado.get, sub: "GET con actividad" },
-              { label: "Objetivo", value: resultado.kcal, sub: META_INFO[meta].label },
-            ].map(({ label, value, sub }) => (
-              <div
-                key={label}
-                className="rounded-xl p-3 text-center border"
-                style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
-              >
-                <div className="text-xl font-bold" style={{ color: "var(--nt-dark)" }}>{value}</div>
-                <div className="text-xs font-medium mt-0.5" style={{ color: "var(--nt-ink)" }}>kcal</div>
-                <div className="text-xs mt-1" style={{ color: "var(--nt-soft)" }}>{sub}</div>
+          {/* Tarjeta energía protagonista */}
+          <div
+            className="rounded-xl p-5 border text-center"
+            style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
+          >
+            <div className="text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: "var(--nt-soft)" }}>
+              {META_INFO[meta].emoji} {META_INFO[meta].label}
+            </div>
+            <div className="text-5xl font-bold mb-0.5" style={{ color: "var(--nt-dark)" }}>
+              {resultado.kcal}
+            </div>
+            <div className="text-sm mb-4" style={{ color: "var(--nt-soft)" }}>kcal / día</div>
+            <div className="flex justify-center gap-6 pt-3" style={{ borderTop: "1px solid var(--nt-line)" }}>
+              <div className="text-center">
+                <div className="text-sm font-bold" style={{ color: "var(--nt-ink)" }}>{resultado.mb}</div>
+                <div className="text-xs" style={{ color: "var(--nt-soft)" }}>MB basal</div>
               </div>
-            ))}
+              <div className="w-px self-stretch" style={{ background: "var(--nt-line)" }} />
+              <div className="text-center">
+                <div className="text-sm font-bold" style={{ color: "var(--nt-ink)" }}>{resultado.get}</div>
+                <div className="text-xs" style={{ color: "var(--nt-soft)" }}>GET total</div>
+              </div>
+            </div>
           </div>
 
           {/* Macros */}
           <div
-            className="rounded-xl p-4 border"
+            className="rounded-xl p-5 border"
             style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
           >
-            <h3 className="font-semibold text-sm mb-4" style={{ color: "var(--nt-ink)" }}>Distribución de macros</h3>
-            <div className="space-y-3">
+            <h3 className="font-semibold text-sm mb-4" style={{ color: "var(--nt-dark)" }}>Distribución de macros</h3>
+            <div className="space-y-4">
               {[
                 { label: "Proteínas", g: resultado.prot, color: "var(--nt-prot)", kcal: resultado.prot * 4 },
                 { label: "Hidratos", g: resultado.hidr, color: "var(--nt-carb)", kcal: resultado.hidr * 4 },
@@ -230,13 +236,15 @@ export default function CalcularPage() {
                 const pct = Math.round((kcal / resultado.kcal) * 100);
                 return (
                   <div key={label}>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="font-medium" style={{ color: "var(--nt-ink)" }}>{label}</span>
-                      <span style={{ color: "var(--nt-soft)" }}>{g} g · {pct} %</span>
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: color }} />
+                      <span className="text-sm font-medium flex-1" style={{ color: "var(--nt-dark)" }}>{label}</span>
+                      <span className="text-sm font-bold" style={{ color }}>{g} g</span>
+                      <span className="text-xs" style={{ color: "var(--nt-soft)" }}>({pct} %)</span>
                     </div>
-                    <div className="h-3 rounded-full" style={{ background: "var(--nt-line)" }}>
+                    <div className="h-2 rounded-full ml-4" style={{ background: "var(--nt-line)" }}>
                       <div
-                        className="h-3 rounded-full transition-all"
+                        className="h-2 rounded-full transition-all"
                         style={{ width: `${pct}%`, background: color }}
                       />
                     </div>
