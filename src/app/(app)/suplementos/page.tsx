@@ -103,7 +103,7 @@ export default function SuplementosPage() {
                   <span>{c.emoji}</span>
                   <span className="text-sm font-semibold" style={{ color: c.text }}>{c.label}</span>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {sups.map(sup => (
                     <div
                       key={sup.id}
@@ -111,12 +111,15 @@ export default function SuplementosPage() {
                       style={{ borderColor: "var(--nt-line)" }}
                     >
                       <button
-                        className="w-full flex items-center justify-between px-4 py-3 text-left"
+                        className="w-full flex items-center justify-between p-4 text-left"
                         style={{ background: "var(--nt-card)" }}
                         onClick={() => setExpanded(expanded === sup.id ? null : sup.id)}
                       >
-                        <span className="text-sm font-medium" style={{ color: "var(--nt-ink)" }}>
-                          {sup.n}
+                        <span className="flex items-center gap-2 flex-1 min-w-0">
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: c.text }} />
+                          <span className="text-sm font-medium" style={{ color: "var(--nt-ink)" }}>
+                            {sup.n}
+                          </span>
                         </span>
                         <span className="text-xs ml-2 flex-shrink-0" style={{ color: "var(--nt-soft)" }}>
                           {expanded === sup.id ? "▲" : "▼"}
@@ -125,7 +128,7 @@ export default function SuplementosPage() {
 
                       {expanded === sup.id && (
                         <div
-                          className="px-4 pb-4 pt-2 space-y-2 border-t text-xs"
+                          className="p-5 space-y-3 border-t text-xs"
                           style={{ background: "var(--nt-bg)", borderColor: "var(--nt-line)" }}
                         >
                           <Campo label="Qué hace" value={sup.q} />
@@ -169,7 +172,7 @@ export default function SuplementosPage() {
               style={{ borderColor: "var(--nt-line)" }}
               onClick={() => toggleBulo(i)}
             >
-              <div className="px-4 py-3" style={{ background: "var(--nt-card)" }}>
+              <div className="p-4" style={{ background: "var(--nt-card)" }}>
                 <p className="text-sm font-medium" style={{ color: "var(--nt-ink)" }}>{texto}</p>
                 {!revelados.has(i) && (
                   <p className="text-xs mt-1" style={{ color: "var(--nt-soft)" }}>Toca para revelar →</p>
@@ -177,7 +180,7 @@ export default function SuplementosPage() {
               </div>
               {revelados.has(i) && (
                 <div
-                  className="px-4 py-3 border-t"
+                  className="p-4 border-t"
                   style={{
                     background: veredicto === "V" ? "var(--nt-gbg)" : "var(--nt-rbg)",
                     borderColor: "var(--nt-line)",
@@ -233,7 +236,7 @@ export default function SuplementosPage() {
               </div>
 
               <div
-                className="rounded-xl p-4 border mb-4"
+                className="rounded-xl p-5 border mb-4"
                 style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
               >
                 <p className="text-base font-medium" style={{ color: "var(--nt-ink)" }}>
