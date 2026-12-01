@@ -336,15 +336,16 @@ export default function DietaPage() {
       {tab === "resumen" && <TabResumen entradas={entradasHoy} diario={diario} />}
       {tab === "entregar" && <TabEntregar totalesHoy={calcTotales(entradasHoy)} />}
 
-      {/* Floating + button (solo en Hoy) */}
+      {/* Floating pill button (solo en Hoy) */}
       {tab === "hoy" && (
         <button
           onClick={() => setBottomSheet(true)}
-          className="fixed z-30 w-14 h-14 rounded-full shadow-lg flex items-center justify-center"
+          className="fixed z-30 rounded-full shadow-lg flex items-center gap-2 px-5 py-3.5"
           style={{ background: "var(--nt-mid)", bottom: "80px", right: "16px" }}
           aria-label="Añadir alimento"
         >
-          <Plus size={26} style={{ color: "var(--nt-bg)" }} />
+          <Plus size={20} style={{ color: "var(--nt-bg)" }} />
+          <span className="text-sm font-bold" style={{ color: "var(--nt-bg)" }}>Añadir</span>
         </button>
       )}
 
@@ -415,11 +416,11 @@ function TabHoy({
     <div className="pb-32">
       {/* Resumen del día */}
       <div
-        className="mx-4 mt-4 rounded-xl p-4"
+        className="mx-4 mt-5 rounded-xl p-5"
         style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
       >
         {/* Fila kcal */}
-        <div className="flex items-baseline gap-1 mb-1">
+        <div className="flex items-baseline gap-1 mb-2">
           <span className="text-4xl font-bold" style={{ color: "var(--nt-dark)" }}>
             {Math.round(totales.kcal)}
           </span>
@@ -499,13 +500,13 @@ function TabHoy({
 
       {/* Lista o estado vacío */}
       {entradas.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center gap-4 px-6 text-center">
+        <div className="mt-14 flex flex-col items-center gap-5 px-6 text-center">
           <span className="text-5xl">🌅</span>
           <p className="font-semibold text-sm" style={{ color: "var(--nt-dark)" }}>
             Empieza por tu desayuno
           </p>
           <p className="text-sm" style={{ color: "var(--nt-soft)" }}>
-            Pulsa el botón <strong style={{ color: "var(--nt-mid)" }}>+</strong> y
+            Pulsa el botón <strong style={{ color: "var(--nt-mid)" }}>Añadir</strong> y
             busca lo que has comido. Las calorías y macros se calculan solos.
           </p>
         </div>
@@ -587,7 +588,7 @@ function EntradaRow({
 
       {/* Fila deslizable */}
       <div
-        className="relative flex items-center gap-3 px-4 py-3"
+        className="relative flex items-center gap-3 px-4 py-4"
         style={{
           transform: `translateX(${offset}px)`,
           transition: dragging.current ? "none" : "transform 0.2s ease",
