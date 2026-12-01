@@ -40,6 +40,7 @@ const VIAS = [
 const MACROS = [
   {
     nombre: "Carbohidratos",
+    inicial: "C",
     kcal: "4 kcal/g",
     rol: "Combustible principal para esfuerzos de intensidad moderada a alta.",
     detalle: "Se almacenan como glucógeno muscular y hepático. Fuente de glucosa de acción rápida.",
@@ -50,11 +51,12 @@ const MACROS = [
       { nivel: "Ultra-resistencia", cantidad: "10–12 g/kg" },
     ],
     fuentes: "Arroz, pasta, pan, patata, avena, fruta, legumbres.",
-    color: "var(--nt-carb, #E67E22)",
+    color: "var(--nt-carb)",
     bg: "var(--nt-abg)",
   },
   {
     nombre: "Proteínas",
+    inicial: "P",
     kcal: "4 kcal/g",
     rol: "Recuperación y construcción muscular.",
     detalle: "Reparan tejidos dañados, estimulan la síntesis proteica y apoyan el sistema inmune.",
@@ -63,11 +65,12 @@ const MACROS = [
       { nivel: "Hipertrofia muscular intensa", cantidad: "1,8–2,2 g/kg" },
     ],
     fuentes: "Carnes magras, pescado, huevos, lácteos, legumbres, frutos secos.",
-    color: "var(--nt-prot, #8E44AD)",
+    color: "var(--nt-prot)",
     bg: "var(--nt-light)",
   },
   {
     nombre: "Grasas",
+    inicial: "G",
     kcal: "9 kcal/g",
     rol: "Energía de larga duración y funciones hormonales.",
     detalle: "Reserva energética para esfuerzos prolongados de baja intensidad. Facilitan la absorción de vitaminas A, D, E y K.",
@@ -75,7 +78,7 @@ const MACROS = [
       { nivel: "Porcentaje calórico diario", cantidad: "20–35 %" },
     ],
     fuentes: "Aceite de oliva, aguacate, frutos secos, pescado azul, semillas.",
-    color: "var(--nt-fat, #2E7D32)",
+    color: "var(--nt-fat)",
     bg: "var(--nt-gbg)",
   },
 ];
@@ -157,30 +160,36 @@ const SUPLEMENTOS = [
 
 const MITOS = [
   {
-    mito: "La proteína engorda",
+    mito: "¿La proteína engorda?",
     realidad: "Lo que engorda es el exceso de calorías. 1 g de proteína aporta 4 kcal, igual que los carbohidratos.",
   },
   {
-    mito: "Más proteína = más músculo",
+    mito: "¿Más proteína = más músculo?",
     realidad: "El músculo se construye con entrenamiento, descanso y un aporte adecuado. El exceso de proteína no suma músculo.",
   },
   {
-    mito: "La creatina retiene líquidos de forma perjudicial",
+    mito: "¿La creatina retiene líquidos de forma perjudicial?",
     realidad: "No hay evidencia científica de retención de agua significativa ni perjudicial con el uso habitual de creatina.",
   },
   {
-    mito: "La cafeína deshidrata",
+    mito: "¿La cafeína deshidrata?",
     realidad: "En dosis adecuadas (3–6 mg/kg) puede mejorar el rendimiento sin provocar deshidratación.",
   },
   {
-    mito: "Los suplementos son un atajo",
+    mito: "¿Los suplementos son un atajo?",
     realidad: "Son complementos, no sustitutos de una dieta equilibrada y un entrenamiento constante. La base siempre es la alimentación.",
   },
   {
-    mito: "Hay que comer justo antes de entrenar para tener energía",
+    mito: "¿Hay que comer justo antes de entrenar para tener energía?",
     realidad: "Lo más importante es el estado nutricional global del día, no la comida de los últimos minutos.",
   },
 ];
+
+const SEM_COLOR: Record<string, string> = {
+  verde: "var(--nt-g)",
+  ambar: "var(--nt-a)",
+  rojo: "var(--nt-r)",
+};
 
 function SemaforoIcon({ color }: { color: string }) {
   const styles: Record<string, { dot: string; label: string; labelColor: string; borderColor: string }> = {
@@ -238,7 +247,6 @@ export default function AprendePage() {
       {/* ── TAB ENERGÍA ── */}
       {tab === "energia" && (
         <div className="space-y-5">
-          {/* Intro */}
           <div
             className="rounded-xl p-4 border"
             style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
@@ -249,7 +257,6 @@ export default function AprendePage() {
             </p>
           </div>
 
-          {/* Vías energéticas */}
           <h3 className="text-sm font-semibold uppercase tracking-wide" style={{ color: "var(--nt-soft)" }}>
             Vías de obtención de energía
           </h3>
@@ -275,7 +282,6 @@ export default function AprendePage() {
             </div>
           ))}
 
-          {/* Concepto clave */}
           <div
             className="rounded-xl p-4 border"
             style={{ background: "var(--nt-light)", borderColor: "var(--nt-line)" }}
@@ -295,30 +301,43 @@ export default function AprendePage() {
             La nutrición deportiva se apoya en tres macronutrientes, una correcta hidratación y un balance energético adecuado al objetivo.
           </p>
 
-          {/* Macronutrientes */}
           <h3 className="text-sm font-semibold uppercase tracking-wide" style={{ color: "var(--nt-soft)" }}>
             Macronutrientes
           </h3>
+
+          {/* Patrón 2+4: acordeón con barra izquierda y círculo de inicial */}
           {MACROS.map((m, i) => (
-            <div key={i} className="rounded-xl border overflow-hidden" style={{ borderColor: "var(--nt-line)" }}>
+            <div
+              key={i}
+              className="rounded-xl border border-l-4 overflow-hidden"
+              style={{ borderColor: "var(--nt-line)", borderLeftColor: m.color }}
+            >
               <button
-                className="w-full flex items-center justify-between p-4 text-left"
+                className="w-full flex items-center gap-3 justify-between p-4 text-left"
                 style={{ background: "var(--nt-card)" }}
                 onClick={() => setOpenMacro(openMacro === i ? null : i)}
               >
-                <div>
-                  <span className="font-semibold text-base" style={{ color: "var(--nt-ink)" }}>{m.nombre}</span>
-                  <span
-                    className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full"
-                    style={{ background: m.bg, color: m.color }}
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold"
+                    style={{ background: m.color, color: "#fff" }}
                   >
-                    {m.kcal}
-                  </span>
+                    {m.inicial}
+                  </div>
+                  <div>
+                    <span className="font-semibold text-base" style={{ color: "var(--nt-ink)" }}>{m.nombre}</span>
+                    <span
+                      className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full"
+                      style={{ background: m.bg, color: m.color }}
+                    >
+                      {m.kcal}
+                    </span>
+                  </div>
                 </div>
                 <span style={{ color: "var(--nt-soft)" }}>{openMacro === i ? "▲" : "▼"}</span>
               </button>
               {openMacro === i && (
-                <div className="p-4 border-t space-y-3" style={{ borderColor: "var(--nt-line)", background: "var(--nt-bg)" }}>
+                <div className="px-5 pb-5 pt-4 border-t space-y-3" style={{ borderColor: "var(--nt-line)", background: "var(--nt-bg)" }}>
                   <p className="text-sm" style={{ color: "var(--nt-ink)" }}>{m.rol}</p>
                   <p className="text-sm" style={{ color: "var(--nt-soft)" }}>{m.detalle}</p>
                   <div>
@@ -340,7 +359,6 @@ export default function AprendePage() {
             </div>
           ))}
 
-          {/* Hidratación */}
           <h3 className="text-sm font-semibold uppercase tracking-wide mt-2" style={{ color: "var(--nt-soft)" }}>
             Hidratación
           </h3>
@@ -378,15 +396,14 @@ export default function AprendePage() {
             </div>
           </div>
 
-          {/* Balance energético */}
           <h3 className="text-sm font-semibold uppercase tracking-wide" style={{ color: "var(--nt-soft)" }}>
             Balance energético
           </h3>
           <div className="rounded-xl border overflow-hidden" style={{ borderColor: "var(--nt-line)" }}>
             {[
-              { tipo: "Negativo", relacion: "Ingesta < Gasto", efecto: "Pérdida de peso / definición", cuando: "Mejorar relación potencia/peso", color: "var(--nt-r)", bg: "var(--nt-rbg)" },
-              { tipo: "Equilibrado", relacion: "Ingesta = Gasto", efecto: "Mantenimiento del peso", cuando: "Rendimiento constante y salud óptima", color: "var(--nt-g)", bg: "var(--nt-gbg)" },
-              { tipo: "Positivo", relacion: "Ingesta > Gasto", efecto: "Ganancia de masa muscular", cuando: "Hipertrofia e incremento de fuerza", color: "var(--nt-dark)", bg: "var(--nt-light)" },
+              { tipo: "Negativo", efecto: "Pérdida de peso / definición", cuando: "Mejorar relación potencia/peso", color: "var(--nt-r)", bg: "var(--nt-rbg)" },
+              { tipo: "Equilibrado", efecto: "Mantenimiento del peso", cuando: "Rendimiento constante y salud óptima", color: "var(--nt-g)", bg: "var(--nt-gbg)" },
+              { tipo: "Positivo", efecto: "Ganancia de masa muscular", cuando: "Hipertrofia e incremento de fuerza", color: "var(--nt-dark)", bg: "var(--nt-light)" },
             ].map((b, i) => (
               <div
                 key={i}
@@ -415,7 +432,6 @@ export default function AprendePage() {
       {/* ── TAB SUPLEMENTOS ── */}
       {tab === "suplementos" && (
         <div className="space-y-4">
-          {/* Principios */}
           <div
             className="rounded-xl p-4 border"
             style={{ background: "var(--nt-light)", borderColor: "var(--nt-line)" }}
@@ -441,16 +457,19 @@ export default function AprendePage() {
             </div>
           </div>
 
-          {/* Semáforo leyenda */}
           <div className="flex flex-wrap gap-3">
             {["verde", "ambar", "rojo"].map(s => (
               <SemaforoIcon key={s} color={s} />
             ))}
           </div>
 
-          {/* Lista de suplementos */}
+          {/* Patrón 2: acordeón con barra izquierda según semáforo */}
           {SUPLEMENTOS.map((s, i) => (
-            <div key={i} className="rounded-xl border overflow-hidden" style={{ borderColor: "var(--nt-line)" }}>
+            <div
+              key={i}
+              className="rounded-xl border border-l-4 overflow-hidden"
+              style={{ borderColor: "var(--nt-line)", borderLeftColor: SEM_COLOR[s.semaforo] }}
+            >
               <button
                 className="w-full flex items-start justify-between gap-3 p-4 text-left"
                 style={{ background: "var(--nt-card)" }}
@@ -464,7 +483,7 @@ export default function AprendePage() {
               </button>
               {openSup === i && (
                 <div
-                  className="p-4 border-t space-y-2"
+                  className="px-5 pb-5 pt-4 border-t space-y-2"
                   style={{ borderColor: "var(--nt-line)", background: "var(--nt-bg)" }}
                 >
                   <p className="text-sm" style={{ color: "var(--nt-ink)" }}>{s.descripcion}</p>
@@ -504,6 +523,8 @@ export default function AprendePage() {
           <p className="text-sm mb-2" style={{ color: "var(--nt-soft)" }}>
             Creencias erróneas muy extendidas sobre nutrición y suplementación deportiva. Como TSEAS, puedes informar con evidencia.
           </p>
+
+          {/* Patrón 5: mitos como preguntas */}
           {MITOS.map((m, i) => (
             <div
               key={i}
@@ -511,12 +532,10 @@ export default function AprendePage() {
               style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
             >
               <div className="flex items-start gap-3">
-                <span className="text-xl flex-shrink-0">❌</span>
-                <div>
-                  <p className="text-sm font-semibold mb-1" style={{ color: "var(--nt-r)" }}>
-                    «{m.mito}»
-                  </p>
-                </div>
+                <span className="text-xl flex-shrink-0">🤔</span>
+                <p className="text-sm font-semibold" style={{ color: "var(--nt-dark)" }}>
+                  {m.mito}
+                </p>
               </div>
               <div
                 className="mt-3 flex items-start gap-3 p-3 rounded-lg"
@@ -530,7 +549,6 @@ export default function AprendePage() {
         </div>
       )}
 
-      {/* Disclaimer */}
       <p
         className="text-xs text-center mt-8 px-2"
         style={{ color: "var(--nt-soft)" }}
