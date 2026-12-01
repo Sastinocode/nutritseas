@@ -1,120 +1,178 @@
 import Link from "next/link";
 
-const MODULOS = [
+type Modulo = {
+  href: string;
+  emoji: string;
+  titulo: string;
+  descripcion: string;
+  bg: string;
+  acento: string;
+};
+
+const MODULOS: Modulo[] = [
   {
     href: "/aprende",
     emoji: "📚",
     titulo: "Aprende",
-    descripcion: "Nutrientes, macros, micros e hidratación. La base que necesitas."
+    descripcion: "Nutrientes, macros, micros e hidratación.",
+    bg: "var(--nt-light)",
+    acento: "var(--nt-dark)",
   },
   {
     href: "/dieta",
     emoji: "🥗",
     titulo: "Mi dieta",
-    descripcion: "Crea tus menús de la semana, escanea productos y expórtalos en PDF."
+    descripcion: "Menús semanales, escáner y exportación PDF.",
+    bg: "var(--nt-gbg)",
+    acento: "var(--nt-g)",
   },
   {
     href: "/menus",
     emoji: "🍽️",
     titulo: "Menús y timing",
-    descripcion: "Platos de ejemplo, timing de entreno y guía para competición."
+    descripcion: "Platos de ejemplo y timing de entreno.",
+    bg: "var(--nt-abg)",
+    acento: "var(--nt-a)",
   },
   {
     href: "/suplementos",
     emoji: "💊",
     titulo: "Suplementos",
-    descripcion: "Semáforo de evidencia, checklist y detector de bulos."
+    descripcion: "Semáforo de evidencia y detector de bulos.",
+    bg: "var(--nt-abg)",
+    acento: "var(--nt-a)",
   },
   {
     href: "/laboratorio",
     emoji: "🔬",
     titulo: "Laboratorio",
-    descripcion: "Explora y compara alimentos, y crea tus propios platos."
+    descripcion: "Explora alimentos y crea tus platos.",
+    bg: "var(--nt-gbg)",
+    acento: "var(--nt-g)",
   },
   {
     href: "/plato",
     emoji: "🥘",
     titulo: "Mi plato",
-    descripcion: "Monta un plato equilibrado por sectores y descárgalo."
+    descripcion: "Monta un plato equilibrado por sectores.",
+    bg: "var(--nt-gbg)",
+    acento: "var(--nt-g)",
   },
   {
     href: "/retos",
     emoji: "🏆",
     titulo: "Retos y quiz",
-    descripcion: "Pon a prueba lo aprendido con el quiz, los mitos y el reto de las estaciones."
+    descripcion: "Quiz, mitos y el reto de las estaciones.",
+    bg: "var(--nt-light)",
+    acento: "var(--nt-dark)",
   },
   {
     href: "/jardin",
     emoji: "🌱",
     titulo: "Jardín",
-    descripcion: "Riega cada día los grupos de alimentos y mira cómo crecen."
+    descripcion: "Riega cada día los grupos de alimentos.",
+    bg: "var(--nt-gbg)",
+    acento: "var(--nt-g)",
   },
   {
     href: "/calcular",
     emoji: "🧮",
     titulo: "Calcula",
-    descripcion: "Tu gasto energético y macros con la fórmula Mifflin-St Jeor."
+    descripcion: "Gasto energético y macros personalizados.",
+    bg: "var(--nt-abg)",
+    acento: "var(--nt-a)",
   },
   {
     href: "/tareas",
     emoji: "📋",
     titulo: "Tareas",
-    descripcion: "Tus tareas de clase y el estado de cada entrega."
+    descripcion: "Tus tareas de clase y entregas.",
+    bg: "var(--nt-light)",
+    acento: "var(--nt-dark)",
   },
   {
     href: "/clase",
     emoji: "🎓",
     titulo: "Clase",
-    descripcion: "Clasificación de la clase: XP, niveles y logros."
-  }
+    descripcion: "Clasificación: XP, niveles y logros.",
+    bg: "var(--nt-light)",
+    acento: "var(--nt-dark)",
+  },
 ];
 
 export default function HomePage() {
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6">
+    <div className="max-w-2xl mx-auto px-4 py-8">
+
       {/* Hero */}
       <div
-        className="rounded-2xl px-5 py-6 mb-6"
+        className="rounded-3xl px-6 py-10 mb-8 text-center"
         style={{
           background: "linear-gradient(135deg, var(--nt-dark), var(--nt-mid))",
-          color: "#fff"
+          color: "#fff",
         }}
       >
-        <p className="text-xs font-semibold tracking-widest uppercase opacity-75 mb-1">
-          TSEAS 26/27 · UD6
-        </p>
-        <h1 className="text-2xl font-bold leading-tight mb-1">Come bien, rinde más</h1>
-        <p className="text-sm opacity-80">
-          Nutrición deportiva y suplementación para el ciclo TSEAS.
+        <div className="text-6xl mb-4">🥗</div>
+        <h1 className="text-3xl font-bold leading-tight mb-2">
+          Come bien, rinde más
+        </h1>
+        <p className="text-sm" style={{ opacity: 0.8 }}>
+          Nutrición deportiva y suplementación · TSEAS 26/27 · UD6
         </p>
       </div>
 
-      {/* Módulos */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {MODULOS.map(({ href, emoji, titulo, descripcion }) => (
+      {/* Rejilla de módulos */}
+      <div className="grid grid-cols-2 gap-4">
+        {MODULOS.map(({ href, emoji, titulo, descripcion, bg, acento }) => (
           <Link
             key={href}
             href={href}
-            className="rounded-xl border p-4 flex flex-col gap-1 transition-colors hover:border-[var(--nt-mid)]"
+            className="rounded-2xl border overflow-hidden flex flex-col transition-transform active:scale-95"
             style={{
               background: "var(--nt-card)",
-              borderColor: "var(--nt-line)"
+              borderColor: "var(--nt-line)",
             }}
           >
-            <span className="text-2xl">{emoji}</span>
-            <strong style={{ color: "var(--nt-dark)" }}>{titulo}</strong>
-            <span className="text-sm" style={{ color: "var(--nt-soft)" }}>{descripcion}</span>
+            {/* Bloque visual con emoji */}
+            <div
+              className="flex items-center justify-center h-28"
+              style={{ background: bg }}
+            >
+              <span className="text-5xl">{emoji}</span>
+            </div>
+
+            {/* Texto inferior */}
+            <div className="p-3 flex flex-col flex-1">
+              <strong
+                className="text-sm font-bold leading-tight"
+                style={{ color: "var(--nt-dark)" }}
+              >
+                {titulo}
+              </strong>
+              <span
+                className="text-xs mt-1 leading-snug flex-1"
+                style={{ color: "var(--nt-soft)" }}
+              >
+                {descripcion}
+              </span>
+              <span
+                className="text-xs font-bold mt-2 self-end"
+                style={{ color: acento }}
+              >
+                →
+              </span>
+            </div>
           </Link>
         ))}
       </div>
 
-      {/* Aviso */}
+      {/* Aviso legal */}
       <p
-        className="text-xs mt-6 text-center"
+        className="text-xs mt-8 text-center px-4"
         style={{ color: "var(--nt-soft)" }}
       >
-        Orientativo para adultos sanos. No sustituye a un médico o dietista-nutricionista.
-        Tu peso, talla y edad se quedan en tu móvil.
+        Orientativo para adultos sanos. No sustituye a un médico o
+        dietista-nutricionista. Tu peso, talla y edad se quedan en tu móvil.
       </p>
     </div>
   );
