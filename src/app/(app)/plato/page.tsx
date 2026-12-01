@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { Search } from "lucide-react"
 import { ALIMENTOS } from "@/data/alimentos"
 import type { Alimento } from "@/data/alimentos"
 import {
@@ -239,7 +240,7 @@ function PlatoSVG({
   }
 
   return (
-    <svg viewBox="0 0 200 200" className="w-full max-w-xs mx-auto" aria-label="Plato visual">
+    <svg viewBox="0 0 200 200" className="w-full max-w-sm mx-auto" aria-label="Plato visual">
       {/* Plate shadow */}
       <circle cx={cx} cy={cy} r={r + 7} fill="var(--nt-line)" opacity="0.4" />
       {/* Plate base */}
@@ -356,77 +357,42 @@ function PiramiSVG({ sectores }: { sectores: Sector[] }) {
   )
 }
 
-// ─── Macro donut ────────────────────────────────────────────────────────────
+// ─── Macro filas (Patron 4: filas con punto de color) ───────────────────────
 
-function MacroDonut({ macros }: { macros: ReturnType<typeof calcularMacros> }) {
+function MacroFilas({ macros }: { macros: ReturnType<typeof calcularMacros> }) {
   const { kcal, p, c, g, fib, na } = macros
   if (kcal === 0) return null
 
-  const kcalP = p * 4
-  const kcalC = c * 4
-  const kcalG = g * 9
-  const totalKcal = kcalP + kcalC + kcalG || 1
-
-  const pPct = (kcalP / totalKcal) * 100
-  const cPct = (kcalC / totalKcal) * 100
-
-  const r = 35
-  const circ = 2 * Math.PI * r
-  const pDash = (pPct / 100) * circ
-  const cDash = (cPct / 100) * circ
-  const gDash = circ - pDash - cDash
-
-  // Start at 12 o'clock = offset -circumference/4
-  const startOffset = -(circ / 4)
-  const pOff = startOffset
-  const cOff = startOffset - pDash
-  const gOff = startOffset - pDash - cDash
+  const filas = [
+    { label: "Proteínas", val: `${p.toFixed(1)} g`,   color: "var(--nt-a)"   },
+    { label: "Hidratos",  val: `${c.toFixed(1)} g`,   color: "var(--nt-mid)" },
+    { label: "Grasas",    val: `${g.toFixed(1)} g`,   color: "var(--nt-r)"   },
+    { label: "Fibra",     val: `${fib.toFixed(1)} g`, color: "var(--nt-g)"   },
+  ]
 
   return (
-    <div className="flex items-center gap-4">
-      <svg viewBox="0 0 100 100" className="w-20 h-20 shrink-0" aria-hidden="true">
-        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--nt-line)" strokeWidth="13" />
-        <circle cx="50" cy="50" r={r} fill="none"
-          stroke="var(--nt-a)" strokeWidth="13"
-          strokeDasharray={`${pDash.toFixed(2)} ${(circ - pDash).toFixed(2)}`}
-          strokeDashoffset={pOff.toFixed(2)}
-        />
-        <circle cx="50" cy="50" r={r} fill="none"
-          stroke="var(--nt-mid)" strokeWidth="13"
-          strokeDasharray={`${cDash.toFixed(2)} ${(circ - cDash).toFixed(2)}`}
-          strokeDashoffset={cOff.toFixed(2)}
-        />
-        <circle cx="50" cy="50" r={r} fill="none"
-          stroke="var(--nt-r)" strokeWidth="13"
-          strokeDasharray={`${gDash.toFixed(2)} ${(circ - gDash).toFixed(2)}`}
-          strokeDashoffset={gOff.toFixed(2)}
-        />
-        <text x="50" y="47" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--nt-dark)">
-          {Math.round(kcal)}
-        </text>
-        <text x="50" y="58" textAnchor="middle" fontSize="8" fill="var(--nt-soft)">kcal</text>
-      </svg>
-
-      <div className="text-sm space-y-1">
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full shrink-0" style={{ background: "var(--nt-a)" }} />
-          <span style={{ color: "var(--nt-dark)" }}>Prot.: <strong>{p.toFixed(1)} g</strong></span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full shrink-0" style={{ background: "var(--nt-mid)" }} />
-          <span style={{ color: "var(--nt-dark)" }}>Hidr.: <strong>{c.toFixed(1)} g</strong></span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full shrink-0" style={{ background: "var(--nt-r)" }} />
-          <span style={{ color: "var(--nt-dark)" }}>Gras.: <strong>{g.toFixed(1)} g</strong></span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full shrink-0" style={{ background: "var(--nt-g)" }} />
-          <span style={{ color: "var(--nt-dark)" }}>Fibra: <strong>{fib.toFixed(1)} g</strong></span>
-        </div>
+    <div className="pt-4 mt-4" style={{ borderTop: "1px solid var(--nt-line)" }}>
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--nt-soft)" }}>
+          Macros
+        </span>
+        <span className="text-base font-bold" style={{ color: "var(--nt-dark)" }}>
+          {Math.round(kcal)} kcal
+        </span>
+      </div>
+      <div className="space-y-2.5">
+        {filas.map(f => (
+          <div key={f.label} className="flex items-center gap-3">
+            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: f.color }} />
+            <span className="text-sm flex-1" style={{ color: "var(--nt-dark)" }}>{f.label}</span>
+            <span className="text-sm font-semibold" style={{ color: f.color }}>{f.val}</span>
+          </div>
+        ))}
         {na > 0 && (
-          <div className="text-xs" style={{ color: "var(--nt-soft)" }}>
-            Sodio: {Math.round(na)} mg
+          <div className="flex items-center gap-3 pt-1" style={{ borderTop: "1px solid var(--nt-line)" }}>
+            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: "var(--nt-line)" }} />
+            <span className="text-sm flex-1" style={{ color: "var(--nt-soft)" }}>Sodio</span>
+            <span className="text-xs font-medium" style={{ color: "var(--nt-soft)" }}>{Math.round(na)} mg</span>
           </div>
         )}
       </div>
@@ -552,9 +518,9 @@ export default function PlatoPage() {
         ))}
       </div>
 
-      {/* Visualization card */}
+      {/* Visualization card — plato protagonista (Patron 3) + macros (Patron 4) */}
       <div
-        className="p-4 rounded-xl"
+        className="p-5 rounded-xl"
         style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
       >
         {vista === "plato" ? (
@@ -583,17 +549,9 @@ export default function PlatoPage() {
             </div>
           ))}
         </div>
-      </div>
 
-      {/* Macros */}
-      {macros.kcal > 0 && (
-        <div
-          className="p-4 rounded-xl"
-          style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
-        >
-          <MacroDonut macros={macros} />
-        </div>
-      )}
+        <MacroFilas macros={macros} />
+      </div>
 
       {/* Feedback messages */}
       {feedback.length > 0 && (
@@ -696,27 +654,35 @@ export default function PlatoPage() {
         style={{ border: "1px solid var(--nt-line)" }}
       >
         <div
-          className="p-3"
+          className="p-4"
           style={{
             background: "var(--nt-card)",
             borderBottom: "1px solid var(--nt-line)",
           }}
         >
-          <p className="text-sm font-semibold mb-2" style={{ color: "var(--nt-dark)" }}>
+          <p className="text-sm font-semibold mb-3" style={{ color: "var(--nt-dark)" }}>
             Añadir alimento
           </p>
-          <input
-            type="text"
-            placeholder="Buscar..."
-            value={busqueda}
-            onChange={e => setBusqueda(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg text-sm"
-            style={{
-              background: "var(--nt-bg)",
-              border: "1px solid var(--nt-line)",
-              color: "var(--nt-dark)",
-            }}
-          />
+          <div className="relative">
+            <Search
+              size={15}
+              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              style={{ color: "var(--nt-soft)" }}
+            />
+            <input
+              type="text"
+              placeholder="Buscar alimento…"
+              value={busqueda}
+              onChange={e => setBusqueda(e.target.value)}
+              className="w-full rounded-xl text-sm"
+              style={{
+                background: "var(--nt-bg)",
+                border: "1px solid var(--nt-line)",
+                color: "var(--nt-dark)",
+                padding: "0.5rem 0.75rem 0.5rem 2rem",
+              }}
+            />
+          </div>
         </div>
 
         {/* Group filter chips */}
