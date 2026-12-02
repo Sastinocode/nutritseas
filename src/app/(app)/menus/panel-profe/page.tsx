@@ -133,7 +133,7 @@ export default function PanelProfePage() {
         )}
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-5 space-y-5">
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
         {/* Área de pegado */}
         <div className="space-y-3">
           <label className="text-sm font-semibold block" style={{ color: "var(--nt-dark)" }}>
