@@ -7,6 +7,8 @@ export type PerfilCoop = {
   supIdeales: string[]
   supAceptables: string[]
   ningunoCorrecto: boolean
+  esMenor?: boolean
+  explicacionNinguno?: string
 }
 
 export type SituacionCoop = {
@@ -16,6 +18,7 @@ export type SituacionCoop = {
   objetivo: string
   perfiles: PerfilCoop[]
   suplementosAsignables: string[]
+  suplementosTentacion?: string[]
   maxPorPerfil: number
 }
 
@@ -62,6 +65,7 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
       },
     ],
     suplementosAsignables: ["cre", "pro", "caf", "nit", "carb", "bet"],
+    suplementosTentacion: ["mul"],
     maxPorPerfil: 2,
   },
   {
@@ -69,7 +73,7 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
     dia: 2,
     semana: "Preparación de la prueba de remo en Río Segura (Valle de Ricote)",
     objetivo:
-      "Tres deportistas con distintos roles en el bote. Cada uno necesita un apoyo diferente.",
+      "Tres deportistas con distintos roles en el bote. Dos necesitan apoyo de rendimiento; una acaba de recibir los resultados de una analítica.",
     perfiles: [
       {
         id: "marta",
@@ -94,18 +98,18 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
         ningunoCorrecto: false,
       },
       {
-        id: "irene",
-        nombre: "Irene · Polideportivo (mixto)",
-        rol: "Mixto",
-        tipo: "mixto",
+        id: "clara",
+        nombre: "Clara · Remo fondo (resistencia)",
+        rol: "Fondo",
+        tipo: "resistencia",
         contexto:
-          "Deportista completa que combina remo con otros deportes. Necesita recuperación y potencia.",
-        supIdeales: ["pro", "cre"],
-        supAceptables: ["nit", "caf"],
+          "Acaba de recibir los resultados de una analítica: tiene déficit de hierro confirmado. Entrena remo de fondo cinco días a la semana y nota cansancio inusual en los últimos meses.",
+        supIdeales: ["med"],
+        supAceptables: ["pro"],
         ningunoCorrecto: false,
       },
     ],
-    suplementosAsignables: ["cre", "pro", "nit", "carb", "caf", "bic"],
+    suplementosAsignables: ["cre", "pro", "nit", "carb", "caf", "bic", "med"],
     maxPorPerfil: 2,
   },
   {
@@ -132,7 +136,7 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
         rol: "Potencia",
         tipo: "mixto",
         contexto:
-          "Sesiones de waterpolo de alta intensidad: sprints, saltos y forcejeos. Necesita potencia y recuperación.",
+          "Sesiones de waterpolo de alta intensidad: sprints, saltos y forcejeos. Necesita potencia y recuperación muscular.",
         supIdeales: ["cre", "pro"],
         supAceptables: ["carb"],
         ningunoCorrecto: false,
@@ -143,10 +147,13 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
         rol: "Mantenimiento",
         tipo: "resistencia",
         contexto:
-          "Clases de aquaerobic de 45 min a intensidad muy suave. Come bien y no tiene objetivos de rendimiento ese día.",
+          "Clases de aquaerobic de 45 min a intensidad muy suave. Come bien y no tiene objetivos de rendimiento ese día. Tiene 17 años.",
         supIdeales: [],
         supAceptables: [],
         ningunoCorrecto: true,
+        esMenor: true,
+        explicacionNinguno:
+          "Tiene 17 años. Con esta intensidad y a su edad, no son necesarios suplementos. Lo mejor es una alimentación equilibrada. Si hay dudas sobre carencias, derivar al médico.",
       },
     ],
     suplementosAsignables: ["cre", "pro", "nit", "carb", "om3", "med"],
@@ -187,13 +194,17 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
         rol: "Descanso",
         tipo: "mixto",
         contexto:
-          "Tendinitis leve en el tobillo. Solo hace movilidad articular suave durante 20 minutos. Come equilibrado y sin carencias.",
+          "Tendinitis leve en el tobillo. Solo hace movilidad articular suave durante 20 minutos. Come equilibrado y sin carencias. Tiene 17 años.",
         supIdeales: [],
         supAceptables: [],
         ningunoCorrecto: true,
+        esMenor: true,
+        explicacionNinguno:
+          "Tiene 17 años. Solo hace movilidad suave y su dieta está equilibrada. Los menores no necesitan suplementos. Si hay alguna carencia, que lo valore el médico.",
       },
     ],
     suplementosAsignables: ["caf", "cre", "pro", "carb", "bet"],
+    suplementosTentacion: ["bca"],
     maxPorPerfil: 2,
   },
   {
@@ -231,13 +242,17 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
         rol: "Principiante",
         tipo: "mixto",
         contexto:
-          "Primera semana de entrenamiento. Entrena 2-3 días a intensidad muy baja. Su dieta es equilibrada y cubre todas sus necesidades.",
+          "Primera semana de entrenamiento. Entrena 2-3 días a intensidad muy baja. Su dieta es equilibrada y cubre todas sus necesidades. Tiene 17 años.",
         supIdeales: [],
         supAceptables: [],
         ningunoCorrecto: true,
+        esMenor: true,
+        explicacionNinguno:
+          "Tiene 17 años y lleva una semana entrenando. Lo que necesita es una alimentación equilibrada, dormir bien y ser constante. Sin suplementos.",
       },
     ],
     suplementosAsignables: ["cre", "pro", "carb", "nit", "caf", "bet"],
+    suplementosTentacion: ["qua"],
     maxPorPerfil: 2,
   },
   {
@@ -275,13 +290,15 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
         rol: "Recuperación",
         tipo: "resistencia",
         contexto:
-          "Termina un microciclo muy cargado. Hoy solo hace estiramientos y un paseo suave de 20 minutos. No tiene ninguna carencia nutricional.",
+          "Termina un microciclo muy cargado. Hoy solo hace estiramientos y un paseo suave de 20 minutos. Se siente cansado y sospecha que puede tener déficit de hierro, pero no tiene analítica reciente.",
         supIdeales: [],
         supAceptables: [],
         ningunoCorrecto: true,
+        explicacionNinguno:
+          "Sin analítica confirmada no se debe pautar hierro. Lo correcto es derivar al médico para un análisis de sangre.",
       },
     ],
-    suplementosAsignables: ["caf", "carb", "cre", "nit", "pro"],
+    suplementosAsignables: ["caf", "carb", "cre", "nit", "pro", "med"],
     maxPorPerfil: 2,
   },
   {

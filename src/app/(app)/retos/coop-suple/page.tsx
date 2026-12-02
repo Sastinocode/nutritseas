@@ -27,6 +27,9 @@ const NOMBRE_CORTO: Record<string, string> = {
   bet: "Beta-alanina",
   om3: "Omega-3",
   med: "Vitaminas",
+  bca: "BCAA",
+  qua: "Quemagrasas",
+  mul: "Multivitamínico",
 }
 
 function nombreCorto(sup: Suplemento): string {
@@ -116,6 +119,10 @@ function PantallaJuego({
   const supsDisponibles = situacion.suplementosAsignables
     .map(id => SUPS.find(s => s.id === id))
     .filter((s): s is Suplemento => s !== undefined && s.l !== "r")
+
+  const tentacionDisponibles = (situacion.suplementosTentacion ?? [])
+    .map(id => SUPS.find(s => s.id === id))
+    .filter((s): s is Suplemento => s !== undefined)
 
   const todoConfirmado = situacion.perfiles.every(
     p => (asignaciones[p.id] ?? []).length > 0,
@@ -228,6 +235,30 @@ function PantallaJuego({
                 )
               })}
 
+              {/* Chips tentación */}
+              {tentacionDisponibles.map(sup => {
+                const yaSeleccionado = selReal.includes(sup.id)
+                const desactivado = (lleno && !yaSeleccionado) || ningunoActivo
+                return (
+                  <button
+                    key={sup.id}
+                    onClick={() => onAsignar(perfil.id, sup.id)}
+                    disabled={desactivado}
+                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full font-medium transition-all"
+                    style={{
+                      background: yaSeleccionado ? "var(--nt-rbg)" : "var(--nt-bg)",
+                      color: yaSeleccionado ? "var(--nt-r)" : "var(--nt-soft)",
+                      border: yaSeleccionado
+                        ? "1px dashed var(--nt-r)"
+                        : "1px dashed var(--nt-line)",
+                      opacity: desactivado ? 0.35 : 1,
+                    }}
+                  >
+                    ⚠️ {nombreCorto(sup)}
+                  </button>
+                )
+              })}
+
               {/* Botón Ninguno */}
               <button
                 onClick={() => onNinguno(perfil.id)}
@@ -310,6 +341,13 @@ function PantallaResultado({
         const idealesNombres = perfil.supIdeales.map(
           id => SUPS.find(s => s.id === id)?.n?.split("(")[0].trim() ?? id,
         )
+        const rojosSeleccionados = seleccionados.filter(id => {
+          if (id === "ninguno") return false
+          const sup = SUPS.find(s => s.id === id)
+          return sup?.l === "r"
+        })
+        const primerIdeal =
+          perfil.supIdeales.length > 0 ? SUPS.find(s => s.id === perfil.supIdeales[0]) : undefined
 
         return (
           <div
@@ -337,19 +375,44 @@ function PantallaResultado({
             {perfil.ningunoCorrecto ? (
               pts === 100 ? (
                 <p className="text-xs" style={{ color: c.text }}>
-                  ✓ Correcto: esta persona no necesitaba suplementos.
+                  ✓{" "}
+                  {perfil.explicacionNinguno ??
+                    "Correcto: esta persona no necesitaba suplementos."}
                 </p>
               ) : (
                 <p className="text-xs" style={{ color: c.text }}>
-                  ✗ Esta persona no necesitaba ningún suplemento.
+                  ✗{" "}
+                  {perfil.explicacionNinguno ??
+                    "Esta persona no necesitaba ningún suplemento."}
                 </p>
               )
             ) : (
-              pts < 100 && idealesNombres.length > 0 && (
-                <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
-                  Ideales: {idealesNombres.join(", ")}
-                </p>
-              )
+              <>
+                {rojosSeleccionados.map(id => {
+                  const sup = SUPS.find(s => s.id === id)
+                  if (!sup) return null
+                  return (
+                    <p key={id} className="text-xs" style={{ color: "var(--nt-r)" }}>
+                      ⚠️ {nombreCorto(sup)}: {sup.nm ?? "No recomendado."}
+                      {sup.f ? ` Alternativa: ${sup.f}.` : ""}
+                    </p>
+                  )
+                })}
+                {pts < 100 && primerIdeal ? (
+                  <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
+                    Lo ideal: {primerIdeal.n.split("(")[0].trim()}
+                    {primerIdeal.nm ? ` — ${primerIdeal.nm}` : ""}
+                    {primerIdeal.f ? ` Alternativa: ${primerIdeal.f}` : ""}
+                  </p>
+                ) : (
+                  pts < 100 &&
+                  idealesNombres.length > 0 && (
+                    <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
+                      Ideales: {idealesNombres.join(", ")}
+                    </p>
+                  )
+                )}
+              </>
             )}
           </div>
         )
@@ -510,7 +573,8 @@ export default function CoopSuplePage() {
         return { ...prev, [perfilId]: selReal.filter(id => id !== supId) }
       }
       if (selReal.length >= situacionActual.maxPorPerfil) return prev
-      if (!validarAsignacion([supId], SUPS)) return prev
+      const esTentacion = (situacionActual.suplementosTentacion ?? []).includes(supId)
+      if (!esTentacion && !validarAsignacion([supId], SUPS)) return prev
       return { ...prev, [perfilId]: [...selReal, supId] }
     })
   }
