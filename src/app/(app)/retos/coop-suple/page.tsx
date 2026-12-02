@@ -15,6 +15,7 @@ import {
 } from "@/lib/juegos/coop-suple"
 
 type Estado = "idle" | "playing" | "result" | "finished"
+type EntradaHistorial = { asignaciones: Record<string, string[]>; puntuacion: number }
 
 const NOMBRE_CORTO: Record<string, string> = {
   carb: "Bebidas dep.",
@@ -30,6 +31,12 @@ const NOMBRE_CORTO: Record<string, string> = {
 
 function nombreCorto(sup: Suplemento): string {
   return NOMBRE_CORTO[sup.id] ?? sup.n.split("(")[0].trim().split(" ").slice(0, 2).join(" ")
+}
+
+function nombreSupONinguno(id: string): string {
+  if (id === "ninguno") return "Ninguno"
+  const sup = SUPS.find(s => s.id === id)
+  return sup ? nombreCorto(sup) : id
 }
 
 function colorPerfil(pts: number): { bg: string; border: string; text: string } {
@@ -57,12 +64,16 @@ function PantallaIntro({ onIniciar }: { onIniciar: () => void }) {
           Coop Suple 🤝
         </h1>
         <p className="text-sm mb-4" style={{ color: "var(--nt-soft)" }}>
-          Tres deportistas, una misión. Asigna los suplementos correctos a cada miembro del equipo
-          en 3 situaciones reales de la zona.
+          Una semana deportiva, 7 días, un equipo diferente cada jornada. Asigna los
+          suplementos correctos a cada deportista.
         </p>
         <ul className="text-sm flex flex-col gap-2 mb-4" style={{ color: "var(--nt-soft)" }}>
-          <li>· 3 situaciones deportivas de Archena y alrededores</li>
+          <li>· 7 situaciones reales de Archena y alrededores</li>
           <li>· Hasta 2 suplementos por deportista</li>
+          <li>
+            · Si alguien no necesita nada, elige{" "}
+            <strong style={{ color: "var(--nt-dark)" }}>Ninguno</strong>
+          </li>
           <li>· La puntuación es del equipo completo</li>
           <li>
             · Ganas entre{" "}
@@ -70,7 +81,8 @@ function PantallaIntro({ onIniciar }: { onIniciar: () => void }) {
           </li>
         </ul>
         <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
-          ⚠️ Orientativo, para adultos sanos. No sustituye a un médico o dietista-nutricionista.
+          ⚠️ Orientativo, para adultos sanos. No sustituye a un médico o
+          dietista-nutricionista.
         </p>
       </div>
       <button
@@ -90,6 +102,7 @@ function PantallaJuego({
   total,
   asignaciones,
   onAsignar,
+  onNinguno,
   onConfirmar,
 }: {
   situacion: SituacionCoop
@@ -97,6 +110,7 @@ function PantallaJuego({
   total: number
   asignaciones: Record<string, string[]>
   onAsignar: (perfilId: string, supId: string) => void
+  onNinguno: (perfilId: string) => void
   onConfirmar: () => void
 }) {
   const supsDisponibles = situacion.suplementosAsignables
@@ -124,7 +138,7 @@ function PantallaJuego({
           />
         </div>
         <span className="text-xs" style={{ color: "var(--nt-soft)" }}>
-          {idxSituacion + 1}/{total}
+          Día {idxSituacion + 1}/{total}
         </span>
       </div>
 
@@ -144,7 +158,9 @@ function PantallaJuego({
       {/* Perfiles */}
       {situacion.perfiles.map(perfil => {
         const seleccionados = asignaciones[perfil.id] ?? []
-        const lleno = seleccionados.length >= situacion.maxPorPerfil
+        const ningunoActivo = seleccionados[0] === "ninguno"
+        const selReal = seleccionados.filter(id => id !== "ninguno")
+        const lleno = selReal.length >= situacion.maxPorPerfil
 
         return (
           <div
@@ -153,29 +169,35 @@ function PantallaJuego({
             style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
           >
             <div>
-              <p className="font-bold text-sm" style={{ color: "var(--nt-dark)" }}>
-                🧑 {perfil.nombre}
-              </p>
-              <p className="text-xs mt-1" style={{ color: "var(--nt-soft)" }}>
+              <div className="flex items-center gap-2 flex-wrap mb-1">
+                <p className="font-bold text-sm" style={{ color: "var(--nt-dark)" }}>
+                  🧑 {perfil.nombre}
+                </p>
+                <span
+                  className="text-xs px-2 py-0.5 rounded-full"
+                  style={{ background: "var(--nt-abg)", color: "var(--nt-a)" }}
+                >
+                  {perfil.rol}
+                </span>
+              </div>
+              <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
                 {perfil.contexto}
               </p>
             </div>
 
             <p className="text-xs font-medium" style={{ color: "var(--nt-soft)" }}>
-              Elige hasta {situacion.maxPorPerfil} suplementos
-              {seleccionados.length > 0 && (
-                <span style={{ color: "var(--nt-mid)" }}>
-                  {" "}
-                  ({seleccionados.length}/{situacion.maxPorPerfil})
-                </span>
-              )}
-              :
+              {ningunoActivo
+                ? "Sin suplementos seleccionado"
+                : `Elige hasta ${situacion.maxPorPerfil} suplementos${
+                    selReal.length > 0 ? ` (${selReal.length}/${situacion.maxPorPerfil})` : ""
+                  }:`}
             </p>
 
             <div className="flex flex-wrap gap-2">
+              {/* Chips de suplementos */}
               {supsDisponibles.map(sup => {
-                const yaSeleccionado = seleccionados.includes(sup.id)
-                const desactivado = lleno && !yaSeleccionado
+                const yaSeleccionado = selReal.includes(sup.id)
+                const desactivado = (lleno && !yaSeleccionado) || ningunoActivo
                 return (
                   <button
                     key={sup.id}
@@ -205,6 +227,25 @@ function PantallaJuego({
                   </button>
                 )
               })}
+
+              {/* Botón Ninguno */}
+              <button
+                onClick={() => onNinguno(perfil.id)}
+                className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full font-medium transition-all"
+                style={{
+                  background: ningunoActivo ? "var(--nt-soft)" : "var(--nt-bg)",
+                  color: ningunoActivo ? "white" : "var(--nt-soft)",
+                  border: ningunoActivo
+                    ? "1px solid var(--nt-soft)"
+                    : "1px solid var(--nt-line)",
+                }}
+              >
+                <span
+                  className="w-2 h-2 rounded-full flex-shrink-0"
+                  style={{ background: ningunoActivo ? "white" : "var(--nt-soft)" }}
+                />
+                Ninguno
+              </button>
             </div>
           </div>
         )
@@ -245,6 +286,9 @@ function PantallaResultado({
         className="rounded-2xl p-4 text-center"
         style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
       >
+        <p className="text-xs font-medium mb-2" style={{ color: "var(--nt-soft)" }}>
+          📍 Día {situacion.dia}
+        </p>
         <p className="text-4xl font-bold mb-1" style={{ color: "var(--nt-mid)" }}>
           {puntuacion}%
         </p>
@@ -262,9 +306,7 @@ function PantallaResultado({
         const seleccionados = asignaciones[perfil.id] ?? []
         const pts = puntuarPerfil(seleccionados, perfil)
         const c = colorPerfil(pts)
-        const supNombres = seleccionados.map(
-          id => SUPS.find(s => s.id === id)?.n?.split("(")[0].trim() ?? id,
-        )
+        const supNombres = seleccionados.map(id => nombreSupONinguno(id))
         const idealesNombres = perfil.supIdeales.map(
           id => SUPS.find(s => s.id === id)?.n?.split("(")[0].trim() ?? id,
         )
@@ -275,19 +317,39 @@ function PantallaResultado({
             className="rounded-2xl p-4 flex flex-col gap-1"
             style={{ background: c.bg, border: `1px solid ${c.border}` }}
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span>{emojiPuntos(pts)}</span>
               <p className="font-bold text-sm" style={{ color: c.text }}>
                 {perfil.nombre}
               </p>
+              <span
+                className="text-xs px-2 py-0.5 rounded-full ml-auto"
+                style={{ background: "var(--nt-abg)", color: "var(--nt-a)" }}
+              >
+                {perfil.rol}
+              </span>
             </div>
+
             <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
               Asignaste: {supNombres.length > 0 ? supNombres.join(", ") : "—"}
             </p>
-            {pts < 100 && (
-              <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
-                Ideales: {idealesNombres.join(", ")}
-              </p>
+
+            {perfil.ningunoCorrecto ? (
+              pts === 100 ? (
+                <p className="text-xs" style={{ color: c.text }}>
+                  ✓ Correcto: esta persona no necesitaba suplementos.
+                </p>
+              ) : (
+                <p className="text-xs" style={{ color: c.text }}>
+                  ✗ Esta persona no necesitaba ningún suplemento.
+                </p>
+              )
+            ) : (
+              pts < 100 && idealesNombres.length > 0 && (
+                <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
+                  Ideales: {idealesNombres.join(", ")}
+                </p>
+              )
             )}
           </div>
         )
@@ -298,7 +360,7 @@ function PantallaResultado({
         className="w-full py-3 rounded-2xl font-bold text-white"
         style={{ background: "var(--nt-mid)" }}
       >
-        {esUltimo ? "Ver resultado final" : "Siguiente situación →"}
+        {esUltimo ? "Ver resultado final" : "Siguiente día →"}
       </button>
     </div>
   )
@@ -308,15 +370,18 @@ function PantallaFinal({
   xpGanado,
   avisoXP,
   puntuacionMedia,
+  historial,
   onReiniciar,
 }: {
   xpGanado: number
   avisoXP: string | null
   puntuacionMedia: number
+  historial: EntradaHistorial[]
   onReiniciar: () => void
 }) {
   return (
     <div className="flex flex-col gap-6 p-4">
+      {/* XP y media */}
       <div
         className="rounded-2xl p-5 text-center"
         style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
@@ -330,9 +395,79 @@ function PantallaFinal({
           </p>
         )}
         <p className="text-sm mt-3" style={{ color: "var(--nt-soft)" }}>
-          Media del equipo:{" "}
+          Media semanal del equipo:{" "}
           <strong style={{ color: "var(--nt-dark)" }}>{puntuacionMedia}%</strong>
         </p>
+      </div>
+
+      {/* Marcador de los 7 días */}
+      <div className="flex flex-col gap-3">
+        <p className="text-sm font-bold" style={{ color: "var(--nt-dark)" }}>
+          Resumen de la semana
+        </p>
+        {SITUACIONES_COOP.map((situacion, idx) => {
+          const entrada = historial[idx]
+          if (!entrada) return null
+          const pts = entrada.puntuacion
+          const c = colorPerfil(pts)
+
+          return (
+            <div
+              key={situacion.id}
+              className="rounded-2xl p-3 flex flex-col gap-2"
+              style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
+            >
+              {/* Cabecera del día */}
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold" style={{ color: "var(--nt-mid)" }}>
+                  Día {situacion.dia}
+                </p>
+                <span
+                  className="text-xs font-bold px-2 py-0.5 rounded-full"
+                  style={{
+                    background: c.bg,
+                    color: c.text,
+                    border: `1px solid ${c.border}`,
+                  }}
+                >
+                  {pts}%
+                </span>
+              </div>
+
+              {/* Filas por deportista */}
+              {situacion.perfiles.map(perfil => {
+                const seleccionados = entrada.asignaciones[perfil.id] ?? []
+                const perfilPts = puntuarPerfil(seleccionados, perfil)
+                const supNombres = seleccionados.map(id => nombreSupONinguno(id))
+
+                return (
+                  <div
+                    key={perfil.id}
+                    className="flex items-center gap-1.5 text-xs flex-wrap"
+                    style={{ color: "var(--nt-soft)" }}
+                  >
+                    <span className="flex-shrink-0">{emojiPuntos(perfilPts)}</span>
+                    <span
+                      className="font-medium flex-shrink-0"
+                      style={{ color: "var(--nt-dark)" }}
+                    >
+                      {perfil.nombre.split("·")[0].trim()}
+                    </span>
+                    <span
+                      className="px-1.5 py-0.5 rounded-full text-xs flex-shrink-0"
+                      style={{ background: "var(--nt-abg)", color: "var(--nt-a)" }}
+                    >
+                      {perfil.rol}
+                    </span>
+                    <span className="ml-auto text-right">
+                      {supNombres.length > 0 ? supNombres.join(", ") : "—"}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          )
+        })}
       </div>
 
       <p className="text-xs text-center" style={{ color: "var(--nt-soft)" }}>
@@ -359,7 +494,7 @@ export default function CoopSuplePage() {
   const [estado, setEstado] = useState<Estado>("idle")
   const [idxSituacion, setIdxSituacion] = useState(0)
   const [asignaciones, setAsignaciones] = useState<Record<string, string[]>>({})
-  const [puntuaciones, setPuntuaciones] = useState<number[]>([])
+  const [historial, setHistorial] = useState<EntradaHistorial[]>([])
   const [xpGanado, setXpGanado] = useState(0)
   const [avisoXP, setAvisoXP] = useState<string | null>(null)
 
@@ -369,23 +504,34 @@ export default function CoopSuplePage() {
   function asignar(perfilId: string, supId: string) {
     setAsignaciones(prev => {
       const actual = prev[perfilId] ?? []
-      if (actual.includes(supId)) {
-        return { ...prev, [perfilId]: actual.filter(id => id !== supId) }
+      const selReal = actual.filter(id => id !== "ninguno")
+
+      if (selReal.includes(supId)) {
+        return { ...prev, [perfilId]: selReal.filter(id => id !== supId) }
       }
-      if (actual.length >= situacionActual.maxPorPerfil) return prev
-      // Validar que no es semáforo rojo
+      if (selReal.length >= situacionActual.maxPorPerfil) return prev
       if (!validarAsignacion([supId], SUPS)) return prev
-      return { ...prev, [perfilId]: [...actual, supId] }
+      return { ...prev, [perfilId]: [...selReal, supId] }
+    })
+  }
+
+  function asignarNinguno(perfilId: string) {
+    setAsignaciones(prev => {
+      const actual = prev[perfilId] ?? []
+      const yaEsNinguno = actual[0] === "ninguno"
+      return { ...prev, [perfilId]: yaEsNinguno ? [] : ["ninguno"] }
     })
   }
 
   async function confirmar() {
     const puntuacion = puntuarCoop(asignaciones, situacionActual)
-    const nuevas = [...puntuaciones, puntuacion]
-    setPuntuaciones(nuevas)
+    const nuevoHistorial = [...historial, { asignaciones, puntuacion }]
+    setHistorial(nuevoHistorial)
 
     if (idxSituacion === total - 1) {
-      const media = Math.round(nuevas.reduce((a, b) => a + b, 0) / nuevas.length)
+      const media = Math.round(
+        nuevoHistorial.reduce((a, e) => a + e.puntuacion, 0) / nuevoHistorial.length,
+      )
       const xp = calcularXpCoop(media)
       setXpGanado(xp)
       const supabase = createClient()
@@ -418,7 +564,7 @@ export default function CoopSuplePage() {
     setEstado("idle")
     setIdxSituacion(0)
     setAsignaciones({})
-    setPuntuaciones([])
+    setHistorial([])
     setXpGanado(0)
     setAvisoXP(null)
   }
@@ -435,13 +581,14 @@ export default function CoopSuplePage() {
         total={total}
         asignaciones={asignaciones}
         onAsignar={asignar}
+        onNinguno={asignarNinguno}
         onConfirmar={confirmar}
       />
     )
   }
 
   if (estado === "result") {
-    const puntuacion = puntuaciones[idxSituacion] ?? 0
+    const puntuacion = historial[historial.length - 1]?.puntuacion ?? 0
     return (
       <PantallaResultado
         situacion={situacionActual}
@@ -454,8 +601,8 @@ export default function CoopSuplePage() {
   }
 
   const media =
-    puntuaciones.length > 0
-      ? Math.round(puntuaciones.reduce((a, b) => a + b, 0) / puntuaciones.length)
+    historial.length > 0
+      ? Math.round(historial.reduce((a, e) => a + e.puntuacion, 0) / historial.length)
       : 0
 
   return (
@@ -463,6 +610,7 @@ export default function CoopSuplePage() {
       xpGanado={xpGanado}
       avisoXP={avisoXP}
       puntuacionMedia={media}
+      historial={historial}
       onReiniciar={reiniciar}
     />
   )

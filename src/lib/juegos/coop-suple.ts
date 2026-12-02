@@ -3,15 +3,25 @@ import type { Suplemento } from "@/data/suplementos"
 
 export function validarAsignacion(supIds: string[], sups: Suplemento[]): boolean {
   return supIds.every(id => {
+    if (id === "ninguno") return true
     const sup = sups.find(s => s.id === id)
     return sup !== undefined && sup.l !== "r"
   })
 }
 
 export function puntuarPerfil(supIds: string[], perfil: PerfilCoop): number {
-  if (supIds.length === 0) return 0
-  const tieneIdeal = supIds.some(id => perfil.supIdeales.includes(id))
-  const tieneAceptable = supIds.some(id => perfil.supAceptables.includes(id))
+  const esNinguno =
+    supIds.length === 0 || (supIds.length === 1 && supIds[0] === "ninguno")
+
+  if (perfil.ningunoCorrecto) {
+    return esNinguno ? 100 : 0
+  }
+
+  if (esNinguno) return 0
+
+  const ids = supIds.filter(id => id !== "ninguno")
+  const tieneIdeal = ids.some(id => perfil.supIdeales.includes(id))
+  const tieneAceptable = ids.some(id => perfil.supAceptables.includes(id))
   if (tieneIdeal) return 100
   if (tieneAceptable) return 50
   return 0
