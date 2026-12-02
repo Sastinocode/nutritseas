@@ -2,6 +2,7 @@
 export const dynamic = "force-dynamic"
 import { useState, useEffect, useCallback } from "react"
 import { createClient } from "@/lib/supabase/client"
+import { EmptyState, SkeletonCard } from "@/components/ui"
 
 const supabase = createClient()
 
@@ -255,7 +256,7 @@ export default function TareasPage() {
   const aprobadas = tareas.filter((t) => t.entrega?.estado === "aprobada")
 
   return (
-    <div className="p-4 max-w-2xl mx-auto pb-safe">
+    <div className="px-4 py-6 max-w-2xl mx-auto pb-safe">
       <div className="mb-6">
         <h1 className="text-2xl font-bold" style={{ color: "var(--nt-dark)" }}>
           Tareas
@@ -266,24 +267,25 @@ export default function TareasPage() {
       </div>
 
       {cargando ? (
-        <div className="text-center py-16 text-sm" style={{ color: "var(--nt-soft)" }}>
-          Cargando tareas…
+        <div className="space-y-3">
+          <SkeletonCard lines={3} />
+          <SkeletonCard lines={2} />
+          <SkeletonCard lines={3} />
         </div>
       ) : tareas.length === 0 ? (
-        <div className="text-center py-16">
-          <div className="text-5xl mb-4">📋</div>
-          <p className="text-sm" style={{ color: "var(--nt-soft)" }}>
-            No hay tareas activas de momento.
-          </p>
-        </div>
+        <EmptyState
+          icon="📋"
+          title="No hay tareas activas de momento."
+          description="El profe publicará tareas aquí cuando las haya."
+        />
       ) : (
         <div className="space-y-6">
           {pendientes.length > 0 && (
             <section>
-              <h2 className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--nt-soft)" }}>
+              <h2 className="text-xs font-semibold uppercase tracking-wide mb-4" style={{ color: "var(--nt-soft)" }}>
                 Por entregar ({pendientes.length})
               </h2>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {pendientes.map((t) => (
                   <TarjetaTarea key={t.id} tarea={t} entrega={t.entrega} onActualizar={cargar} />
                 ))}
@@ -293,10 +295,10 @@ export default function TareasPage() {
 
           {enviadas.length > 0 && (
             <section>
-              <h2 className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--nt-soft)" }}>
+              <h2 className="text-xs font-semibold uppercase tracking-wide mb-4" style={{ color: "var(--nt-soft)" }}>
                 En revisión ({enviadas.length})
               </h2>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {enviadas.map((t) => (
                   <TarjetaTarea key={t.id} tarea={t} entrega={t.entrega} onActualizar={cargar} />
                 ))}
@@ -306,10 +308,10 @@ export default function TareasPage() {
 
           {aprobadas.length > 0 && (
             <section>
-              <h2 className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--nt-soft)" }}>
+              <h2 className="text-xs font-semibold uppercase tracking-wide mb-4" style={{ color: "var(--nt-soft)" }}>
                 Aprobadas ({aprobadas.length})
               </h2>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {aprobadas.map((t) => (
                   <TarjetaTarea key={t.id} tarea={t} entrega={t.entrega} onActualizar={cargar} />
                 ))}

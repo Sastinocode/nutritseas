@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic"
 import { useState, useEffect, useCallback } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
+import { EmptyState } from "@/components/ui"
 
 const supabase = createClient()
 
@@ -315,7 +316,7 @@ export default function PanelPage() {
   }
 
   return (
-    <div className="p-4 max-w-3xl mx-auto pb-safe space-y-8">
+    <div className="px-4 py-6 max-w-3xl mx-auto pb-safe space-y-8">
       {/* Cabecera */}
       <div>
         <h1 className="text-2xl font-bold" style={{ color: "var(--nt-dark)" }}>
@@ -329,10 +330,10 @@ export default function PanelPage() {
       {/* Menús para revisar */}
       {menus.length > 0 && (
         <section>
-          <h2 className="text-sm font-bold mb-3" style={{ color: "var(--nt-dark)" }}>
+          <h2 className="text-sm font-bold mb-4" style={{ color: "var(--nt-dark)" }}>
             🍽️ Menús para revisar
           </h2>
-          <div className="space-y-3">
+          <div className="space-y-4">
             {menus.map((m) => (
               <div
                 key={m.id}
@@ -406,10 +407,10 @@ export default function PanelPage() {
       {/* Entregas pendientes */}
       {entregas.length > 0 && (
         <section>
-          <h2 className="text-sm font-bold mb-3" style={{ color: "var(--nt-dark)" }}>
+          <h2 className="text-sm font-bold mb-4" style={{ color: "var(--nt-dark)" }}>
             📋 Entregas por revisar
           </h2>
-          <div className="space-y-3">
+          <div className="space-y-4">
             {entregas.map((e) => (
               <div
                 key={e.id}
@@ -465,7 +466,7 @@ export default function PanelPage() {
 
       {/* Gestión de tareas */}
       <section>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-4">
           <h2 className="text-sm font-bold" style={{ color: "var(--nt-dark)" }}>
             📋 Gestión de tareas
           </h2>
@@ -479,11 +480,13 @@ export default function PanelPage() {
         </div>
 
         {tareas.length === 0 ? (
-          <p className="text-sm text-center py-6" style={{ color: "var(--nt-soft)" }}>
-            No hay tareas creadas. Crea la primera con el botón de arriba.
-          </p>
+          <EmptyState
+            icon="📋"
+            title="No hay tareas creadas."
+            description="Crea la primera con el botón de arriba."
+          />
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-3">
             {tareas.map((t) => (
               <div
                 key={t.id}
@@ -587,10 +590,10 @@ export default function PanelPage() {
 
       {/* Ranking de alumnos */}
       <section>
-        <h2 className="text-sm font-bold mb-3" style={{ color: "var(--nt-dark)" }}>
+        <h2 className="text-sm font-bold mb-4" style={{ color: "var(--nt-dark)" }}>
           🏅 Progreso de alumnos
         </h2>
-        <div className="space-y-3">
+        <div className="space-y-4">
           {alumnos.map((a, idx) => (
             <div
               key={a.id}
@@ -661,9 +664,7 @@ export default function PanelPage() {
           ))}
 
           {alumnos.length === 0 && (
-            <p className="text-sm text-center py-8" style={{ color: "var(--nt-soft)" }}>
-              No hay alumnos registrados aún.
-            </p>
+            <EmptyState icon="🎓" title="No hay alumnos registrados aún." />
           )}
         </div>
       </section>

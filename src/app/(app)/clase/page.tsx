@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
+import { EmptyState } from "@/components/ui"
 
 type LogroAlumno = {
   logros: { icono: string; nombre: string } | null
@@ -91,7 +92,7 @@ export default async function ClasePage() {
   const maxXP = lista[0]?.xp ?? 1
 
   return (
-    <div className="p-4 max-w-2xl mx-auto pb-safe">
+    <div className="px-4 py-6 max-w-2xl mx-auto pb-safe">
       {esProfe && (
         <Link
           href="/clase/panel"
@@ -118,7 +119,7 @@ export default async function ClasePage() {
 
       {/* Podio top 3 */}
       {lista.length >= 3 && (
-        <div className="flex gap-3 mb-6">
+        <div className="flex gap-3 mb-8">
           {[lista[1], lista[0], lista[2]].map((p, i) => {
             const posReal = i === 0 ? 2 : i === 1 ? 1 : 3
             const esYo = p.id === user.id
@@ -155,7 +156,7 @@ export default async function ClasePage() {
       )}
 
       {/* Lista completa */}
-      <div className="space-y-2">
+      <div className="space-y-3">
         {lista.map((perfil, idx) => {
           const pos = idx + 1
           const esYo = perfil.id === user.id
@@ -213,9 +214,7 @@ export default async function ClasePage() {
         })}
 
         {lista.length === 0 && (
-          <p className="text-center py-12 text-sm" style={{ color: "var(--nt-soft)" }}>
-            Aún no hay alumnos registrados.
-          </p>
+          <EmptyState icon="🏆" title="Aún no hay alumnos registrados." />
         )}
       </div>
     </div>
