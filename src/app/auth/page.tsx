@@ -133,7 +133,7 @@ export default function AuthPage() {
 
         {/* Tabs */}
         <div
-          className="flex rounded-lg overflow-hidden text-sm font-medium"
+          className="flex rounded-xl overflow-hidden text-sm font-medium"
           style={{ border: "1px solid var(--nt-line)" }}
         >
           {(["login", "registro"] as Modo[]).map((m) => (
@@ -219,7 +219,7 @@ function Campo({
         required={required}
         minLength={minLength}
         maxLength={maxLength}
-        className="w-full rounded-lg px-3 py-2 text-sm outline-none focus:ring-1"
+        className="w-full rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2"
         style={{
           background: "var(--nt-bg)",
           border: "1px solid var(--nt-line)",
@@ -241,7 +241,7 @@ function BtnSubmit({
     <button
       type="submit"
       disabled={cargando}
-      className="w-full py-2 rounded-lg font-medium text-sm transition-opacity disabled:opacity-50"
+      className="w-full py-2.5 rounded-xl font-semibold text-sm transition-opacity disabled:opacity-50"
       style={{ background: "var(--nt-mid)", color: "#fff" }}
     >
       {cargando ? "Cargando…" : label}

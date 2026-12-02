@@ -2,28 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, BookOpen, FlaskConical, Trophy, GraduationCap, ClipboardList, LayoutDashboard, Microscope, Salad } from "lucide-react";
+import { Home, BookOpen, Trophy, GraduationCap, LayoutDashboard, Salad } from "lucide-react";
 
 const NAV_ALUMNOS = [
-  { href: "/",             label: "Inicio",       Icon: Home           },
-  { href: "/aprende",      label: "Aprende",      Icon: BookOpen       },
-  { href: "/dieta",        label: "Mi dieta",     Icon: Salad          },
-  { href: "/suplementos",  label: "Supl.",        Icon: FlaskConical   },
-  { href: "/laboratorio",  label: "Lab.",          Icon: Microscope     },
-  { href: "/retos",        label: "Retos",        Icon: Trophy         },
-  { href: "/tareas",       label: "Tareas",       Icon: ClipboardList  },
-  { href: "/clase",        label: "Clase",        Icon: GraduationCap  },
+  { href: "/",        label: "Inicio",   Icon: Home          },
+  { href: "/dieta",   label: "Mi dieta", Icon: Salad         },
+  { href: "/aprende", label: "Aprende",  Icon: BookOpen      },
+  { href: "/retos",   label: "Retos",    Icon: Trophy        },
+  { href: "/clase",   label: "Clase",    Icon: GraduationCap },
 ];
 
 const NAV_PROFE = [
-  { href: "/",             label: "Inicio",       Icon: Home           },
-  { href: "/aprende",      label: "Aprende",      Icon: BookOpen       },
-  { href: "/dieta",        label: "Mi dieta",     Icon: Salad          },
-  { href: "/suplementos",  label: "Supl.",        Icon: FlaskConical   },
-  { href: "/laboratorio",  label: "Lab.",          Icon: Microscope     },
-  { href: "/retos",        label: "Retos",        Icon: Trophy         },
-  { href: "/tareas",       label: "Tareas",       Icon: ClipboardList  },
-  { href: "/clase/panel",  label: "Panel",        Icon: LayoutDashboard},
+  { href: "/",             label: "Inicio",   Icon: Home            },
+  { href: "/dieta",        label: "Mi dieta", Icon: Salad           },
+  { href: "/aprende",      label: "Aprende",  Icon: BookOpen        },
+  { href: "/retos",        label: "Retos",    Icon: Trophy          },
+  { href: "/clase/panel",  label: "Panel",    Icon: LayoutDashboard },
 ];
 
 export function BottomNav({ esProfe = false }: { esProfe?: boolean }) {
@@ -46,11 +40,15 @@ export function BottomNav({ esProfe = false }: { esProfe?: boolean }) {
           <Link
             key={href}
             href={href}
-            className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors"
-            style={{
-              color: active ? "var(--nt-mid)" : "var(--nt-soft)",
-            }}
+            className="relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors"
+            style={{ color: active ? "var(--nt-mid)" : "var(--nt-soft)" }}
           >
+            {active && (
+              <span
+                className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-8 rounded-full"
+                style={{ background: "var(--nt-mid)" }}
+              />
+            )}
             <Icon
               size={22}
               strokeWidth={active ? 2.2 : 1.6}
