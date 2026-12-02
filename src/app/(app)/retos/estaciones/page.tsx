@@ -310,7 +310,7 @@ export default function EstacionesPage() {
 
   if (gameState === "intro") {
     return (
-      <main className="max-w-xl mx-auto px-4 pt-4 pb-24 space-y-5">
+      <main className="max-w-xl mx-auto px-4 py-6 pb-24 space-y-5">
         <div>
           <h1 className="text-xl font-bold" style={{ color: "var(--nt-dark)" }}>
             🏃 Reto de las 8 estaciones
@@ -370,7 +370,7 @@ export default function EstacionesPage() {
 
   if (gameState === "feeding") {
     return (
-      <main className="max-w-xl mx-auto px-4 pt-4 pb-24 space-y-4">
+      <main className="max-w-xl mx-auto px-4 py-6 pb-24 space-y-4">
         <BarraProgreso actual={stationIdx} total={totalEstaciones} />
 
         <div
@@ -451,7 +451,7 @@ export default function EstacionesPage() {
     const currentResults = results
 
     return (
-      <main className="max-w-xl mx-auto px-4 pt-4 pb-24 space-y-4">
+      <main className="max-w-xl mx-auto px-4 py-6 pb-24 space-y-4">
         <BarraProgreso actual={stationIdx + 1} total={totalEstaciones} />
 
         <div
@@ -501,7 +501,7 @@ export default function EstacionesPage() {
   const perfectas = results.filter(r => r.opcion.puntos === 10).length
 
   return (
-    <main className="max-w-xl mx-auto px-4 pt-4 pb-24 space-y-5">
+    <main className="max-w-xl mx-auto px-4 py-6 pb-24 space-y-5">
       <div className="text-center space-y-2 pt-4">
         <div className="text-5xl">
           {perfectas === 8 ? "🏆" : perfectas >= 5 ? "🥇" : perfectas >= 3 ? "🥈" : "🥉"}

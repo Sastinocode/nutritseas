@@ -58,7 +58,7 @@ function emojiPuntos(pts: number): string {
 
 function PantallaIntro({ onIniciar }: { onIniciar: () => void }) {
   return (
-    <div className="flex flex-col gap-6 p-4">
+    <div className="flex flex-col gap-6 px-4 py-6 max-w-xl mx-auto pb-safe">
       <div
         className="rounded-2xl p-5"
         style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
@@ -129,7 +129,7 @@ function PantallaJuego({
   )
 
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="flex flex-col gap-4 px-4 py-6 max-w-xl mx-auto pb-safe">
       {/* Barra de progreso */}
       <div className="flex items-center gap-2">
         <div
@@ -311,7 +311,7 @@ function PantallaResultado({
   onSiguiente: () => void
 }) {
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="flex flex-col gap-4 px-4 py-6 max-w-xl mx-auto pb-safe">
       {/* Resultado global de la situación */}
       <div
         className="rounded-2xl p-4 text-center"
@@ -443,7 +443,7 @@ function PantallaFinal({
   onReiniciar: () => void
 }) {
   return (
-    <div className="flex flex-col gap-6 p-4">
+    <div className="flex flex-col gap-6 px-4 py-6 max-w-xl mx-auto pb-safe">
       {/* XP y media */}
       <div
         className="rounded-2xl p-5 text-center"

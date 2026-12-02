@@ -157,7 +157,7 @@ export default function JardinPage() {
   const totalRiegos = jardinData.riegos.length
 
   return (
-    <div className="p-4 max-w-xl mx-auto pb-safe space-y-5">
+    <div className="px-4 py-6 max-w-xl mx-auto pb-safe space-y-6">
       {/* Cabecera */}
       <div>
         <h1 className="text-2xl font-bold" style={{ color: "var(--nt-dark)" }}>

@@ -306,11 +306,11 @@ export default function RetosPage() {
   }, [preguntaIdx, seleccion, respuestas, supabase])
 
   return (
-    <div className="p-4 max-w-xl mx-auto pb-safe">
+    <div className="px-4 py-6 max-w-xl mx-auto pb-safe">
       {estado === "idle" && (
         <div className="space-y-6">
           {/* Tarjeta del juego de estaciones */}
-          <div className="space-y-3">
+          <div className="space-y-4">
             <h1 className="text-2xl font-bold" style={{ color: "var(--nt-dark)" }}>
               Retos
             </h1>
@@ -397,7 +397,7 @@ export default function RetosPage() {
           </div>
 
           <div>
-            <h2 className="text-xl font-bold" style={{ color: "var(--nt-dark)" }}>
+            <h2 className="text-xl font-bold mb-4" style={{ color: "var(--nt-dark)" }}>
               Quiz de nutrición
             </h2>
             <p className="text-sm mt-1" style={{ color: "var(--nt-soft)" }}>

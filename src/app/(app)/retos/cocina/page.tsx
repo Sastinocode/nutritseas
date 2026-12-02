@@ -416,7 +416,7 @@ export default function CocinaPage() {
       : 0
 
   return (
-    <div className="p-4 max-w-xl mx-auto pb-safe">
+    <div className="px-4 py-6 max-w-xl mx-auto pb-safe">
       {estado === "idle" && <PantallaIntro onIniciar={iniciar} />}
 
       {estado === "playing" && (
