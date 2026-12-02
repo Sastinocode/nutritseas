@@ -28,6 +28,34 @@
   /* Verde saludable (acción y kcal) */
   --nt-green:  #43A047;
 
+  /* Radios */
+  --nt-r-sm:   0.5rem;
+  --nt-r-md:   0.75rem;
+  --nt-r-lg:   1rem;
+  --nt-r-xl:   1.25rem;
+  --nt-r-2xl:  1.5rem;
+  --nt-r-full: 9999px;
+
+  /* Sombras suaves */
+  --nt-s-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --nt-s-md: 0 4px 8px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.05);
+  --nt-s-lg: 0 8px 20px rgba(0,0,0,0.10), 0 4px 8px rgba(0,0,0,0.06);
+
+  /* Tipografia (5 tamaños) */
+  --nt-t-xs: 0.75rem;
+  --nt-t-sm: 0.875rem;
+  --nt-t-md: 1rem;
+  --nt-t-lg: 1.125rem;
+  --nt-t-xl: 1.375rem;
+
+  /* Espaciado */
+  --nt-sp-1: 0.25rem;
+  --nt-sp-2: 0.5rem;
+  --nt-sp-3: 0.75rem;
+  --nt-sp-4: 1rem;
+  --nt-sp-6: 1.5rem;
+  --nt-sp-8: 2rem;
+
   /* Superficie */
   --background: var(--nt-bg);
   --foreground: var(--nt-ink);

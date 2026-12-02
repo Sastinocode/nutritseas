@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useState } from "react"
-import { Trash2, Search } from "lucide-react"
+import { Trash2 } from "lucide-react"
+import { Card, SearchBar } from "@/components/ui"
 import { createClient } from "@/lib/supabase/client"
 import { coherenciaEnergetica } from "@/lib/nutricion"
 
@@ -74,10 +75,7 @@ export function TabAlimentos() {
   return (
     <div className="space-y-4">
       {/* Formulario */}
-      <div
-        className="rounded-xl p-5 border space-y-4"
-        style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
-      >
+      <Card className="p-5 space-y-4">
         <h3 className="font-semibold text-sm" style={{ color: "var(--nt-dark)" }}>
           Añadir alimento (valores por 100 g)
         </h3>
@@ -110,7 +108,7 @@ export function TabAlimentos() {
         >
           {saving ? "Guardando…" : "Añadir alimento"}
         </button>
-      </div>
+      </Card>
 
       {/* Lista */}
       {loading ? (
@@ -121,19 +119,7 @@ export function TabAlimentos() {
         </p>
       ) : (
         <div className="space-y-3">
-          <div className="relative">
-            <Search
-              size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              style={{ color: "var(--nt-soft)" }}
-            />
-            <input
-              placeholder="Buscar alimento…"
-              value={buscar}
-              onChange={e => setBuscar(e.target.value)}
-              style={{ ...inputSt, width: "100%", paddingLeft: "2rem" }}
-            />
-          </div>
+          <SearchBar value={buscar} onChange={v => setBuscar(v)} placeholder="Buscar alimento…" />
           {filtrados.length === 0 ? (
             <p className="text-sm text-center py-3" style={{ color: "var(--nt-soft)" }}>
               Sin resultados para «{buscar}»

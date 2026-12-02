@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Tabs } from "@/components/ui";
 
 type Tab = "energia" | "nutricion" | "suplementos" | "mitos";
 
@@ -227,22 +228,13 @@ export default function AprendePage() {
       </p>
 
       {/* Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1 mb-6 no-scrollbar">
-        {TABS.map(t => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors"
-            style={
-              tab === t.id
-                ? { background: "var(--nt-dark)", color: "#fff" }
-                : { background: "var(--nt-card)", color: "var(--nt-soft)", border: "1px solid var(--nt-line)" }
-            }
-          >
-            {t.emoji} {t.label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        tabs={TABS.map(t => ({ id: t.id, label: `${t.emoji} ${t.label}` }))}
+        current={tab}
+        onChange={id => setTab(id as Tab)}
+        variant="pill"
+        className="no-scrollbar"
+      />
 
       {/* ── TAB ENERGÍA ── */}
       {tab === "energia" && (

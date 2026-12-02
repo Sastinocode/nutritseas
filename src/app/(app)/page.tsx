@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroCard } from "@/components/ui";
 
 type Modulo = {
   href: string;
@@ -105,13 +106,7 @@ export default function HomePage() {
     <div className="max-w-2xl mx-auto px-4 py-8">
 
       {/* Hero */}
-      <div
-        className="rounded-3xl px-6 py-10 mb-8 text-center"
-        style={{
-          background: "linear-gradient(135deg, var(--nt-dark), var(--nt-mid))",
-          color: "#fff",
-        }}
-      >
+      <HeroCard className="mb-8">
         <div className="text-6xl mb-4">🥗</div>
         <h1 className="text-3xl font-bold leading-tight mb-2">
           Come bien, rinde más
@@ -119,7 +114,7 @@ export default function HomePage() {
         <p className="text-sm" style={{ opacity: 0.8 }}>
           Nutrición deportiva y suplementación · TSEAS 26/27 · UD6
         </p>
-      </div>
+      </HeroCard>
 
       {/* Rejilla de módulos */}
       <div className="grid grid-cols-2 gap-4">

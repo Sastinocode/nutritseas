@@ -6,6 +6,7 @@ import {
   FACTORES_ACTIVIDAD,
   type Sexo,
 } from "@/lib/nutricion";
+import { Card } from "@/components/ui";
 
 type Meta = "mantenimiento" | "deficit" | "superavit";
 
@@ -73,10 +74,7 @@ export default function CalcularPage() {
       </p>
 
       {/* Formulario */}
-      <div
-        className="rounded-xl p-5 border mb-5 space-y-5"
-        style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
-      >
+      <Card className="p-5 mb-5 space-y-5">
         {/* Sexo */}
         <div>
           <label className="block text-sm font-medium mb-2" style={{ color: "var(--nt-ink)" }}>Sexo</label>
@@ -182,7 +180,7 @@ export default function CalcularPage() {
         >
           Calcular
         </button>
-      </div>
+      </Card>
 
       {/* Resultados */}
       {resultado && (
@@ -197,10 +195,7 @@ export default function CalcularPage() {
           )}
 
           {/* Tarjeta energía protagonista */}
-          <div
-            className="rounded-xl p-5 border text-center"
-            style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
-          >
+          <Card className="p-5 text-center">
             <div className="text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: "var(--nt-soft)" }}>
               {META_INFO[meta].emoji} {META_INFO[meta].label}
             </div>
@@ -219,13 +214,10 @@ export default function CalcularPage() {
                 <div className="text-xs" style={{ color: "var(--nt-soft)" }}>GET total</div>
               </div>
             </div>
-          </div>
+          </Card>
 
           {/* Macros */}
-          <div
-            className="rounded-xl p-5 border"
-            style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
-          >
+          <Card className="p-5">
             <h3 className="font-semibold text-sm mb-4" style={{ color: "var(--nt-dark)" }}>Distribución de macros</h3>
             <div className="space-y-4">
               {[
@@ -252,7 +244,7 @@ export default function CalcularPage() {
                 );
               })}
             </div>
-          </div>
+          </Card>
 
           <p className="text-xs text-center px-2" style={{ color: "var(--nt-soft)" }}>
             Orientativo, para adultos sanos. No sustituye a un médico o dietista-nutricionista.

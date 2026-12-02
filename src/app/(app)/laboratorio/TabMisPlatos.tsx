@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useState } from "react"
-import { Trash2, Send, Undo2, Search } from "lucide-react"
+import { Trash2, Send, Undo2 } from "lucide-react"
+import { Card, SearchBar } from "@/components/ui"
 import { createClient } from "@/lib/supabase/client"
 
 type Plato = {
@@ -27,15 +28,6 @@ const ESTADO_COLOR: Record<string, { bg: string; color: string }> = {
   pendiente: { bg: "var(--nt-abg)", color: "var(--nt-a)"    },
   aprobado:  { bg: "var(--nt-gbg)", color: "var(--nt-g)"    },
   rechazado: { bg: "var(--nt-rbg)", color: "var(--nt-r)"    },
-}
-
-const inputSt = {
-  background: "var(--nt-bg)",
-  border: "1px solid var(--nt-line)",
-  color: "var(--nt-dark)",
-  borderRadius: "0.75rem",
-  padding: "0.5rem 0.75rem",
-  fontSize: "0.875rem",
 }
 
 export function TabMisPlatos() {
@@ -90,19 +82,7 @@ export function TabMisPlatos() {
 
   return (
     <div className="space-y-3">
-      <div className="relative">
-        <Search
-          size={15}
-          className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-          style={{ color: "var(--nt-soft)" }}
-        />
-        <input
-          placeholder="Buscar plato…"
-          value={buscar}
-          onChange={e => setBuscar(e.target.value)}
-          style={{ ...inputSt, width: "100%", paddingLeft: "2rem" }}
-        />
-      </div>
+      <SearchBar value={buscar} onChange={v => setBuscar(v)} placeholder="Buscar plato…" />
       {filtrados.length === 0 && (
         <p className="text-sm text-center py-3" style={{ color: "var(--nt-soft)" }}>
           Sin resultados para «{buscar}»
@@ -111,11 +91,7 @@ export function TabMisPlatos() {
       {filtrados.map(p => {
         const c = ESTADO_COLOR[p.estado_aprobacion] ?? ESTADO_COLOR.borrador
         return (
-          <div
-            key={p.id}
-            className="rounded-xl p-4 border"
-            style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
-          >
+          <Card key={p.id} className="p-4">
             <div className="flex items-start gap-2 mb-1">
               <div className="flex-1 min-w-0">
                 <span className="font-medium text-sm" style={{ color: "var(--nt-dark)" }}>
@@ -168,7 +144,7 @@ export function TabMisPlatos() {
                 </button>
               )}
             </div>
-          </div>
+          </Card>
         )
       })}
     </div>

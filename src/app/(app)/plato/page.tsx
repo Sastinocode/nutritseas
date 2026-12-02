@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Search } from "lucide-react"
+import { Card, SearchBar } from "@/components/ui"
 import { ALIMENTOS } from "@/data/alimentos"
 import type { Alimento } from "@/data/alimentos"
 import {
@@ -519,10 +519,7 @@ export default function PlatoPage() {
       </div>
 
       {/* Visualization card — plato protagonista (Patron 3) + macros (Patron 4) */}
-      <div
-        className="p-5 rounded-xl"
-        style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
-      >
+      <Card className="p-5">
         {vista === "plato" ? (
           <PlatoSVG sectores={sectores} totalGramos={totalGramos} />
         ) : (
@@ -551,7 +548,7 @@ export default function PlatoPage() {
         </div>
 
         <MacroFilas macros={macros} />
-      </div>
+      </Card>
 
       {/* Feedback messages */}
       {feedback.length > 0 && (
@@ -663,26 +660,7 @@ export default function PlatoPage() {
           <p className="text-sm font-semibold mb-3" style={{ color: "var(--nt-dark)" }}>
             Añadir alimento
           </p>
-          <div className="relative">
-            <Search
-              size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              style={{ color: "var(--nt-soft)" }}
-            />
-            <input
-              type="text"
-              placeholder="Buscar alimento…"
-              value={busqueda}
-              onChange={e => setBusqueda(e.target.value)}
-              className="w-full rounded-xl text-sm"
-              style={{
-                background: "var(--nt-bg)",
-                border: "1px solid var(--nt-line)",
-                color: "var(--nt-dark)",
-                padding: "0.5rem 0.75rem 0.5rem 2rem",
-              }}
-            />
-          </div>
+          <SearchBar value={busqueda} onChange={v => setBusqueda(v)} placeholder="Buscar alimento…" />
         </div>
 
         {/* Group filter chips */}

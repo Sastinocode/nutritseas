@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { SUPS, BULOS, SUPQ, type Semaforo } from "@/data/suplementos";
+import { Tabs, Accordion, Card } from "@/components/ui";
 
 type QuizOpc = { o: string; correct: boolean }[];
 
@@ -72,21 +73,15 @@ export default function SuplementosPage() {
       </p>
 
       {/* Tabs */}
-      <div
-        className="flex rounded-xl mb-6 p-1"
-        style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
-      >
-        {(["semaforo", "bulos", "quiz"] as Tab[]).map(t => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className="flex-1 py-2 rounded-lg text-xs font-medium transition-colors"
-            style={tab === t ? { background: "var(--nt-dark)", color: "#fff" } : { color: "var(--nt-soft)" }}
-          >
-            {t === "semaforo" ? "Semáforo" : t === "bulos" ? "Detector bulos" : "Quiz"}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        tabs={[
+          { id: "semaforo", label: "Semáforo" },
+          { id: "bulos",    label: "Detector bulos" },
+          { id: "quiz",     label: "Quiz" },
+        ]}
+        current={tab}
+        onChange={id => setTab(id as Tab)}
+      />
 
       {/* SEMÁFORO */}
       {tab === "semaforo" && (
@@ -105,49 +100,34 @@ export default function SuplementosPage() {
                 </div>
                 <div className="space-y-3">
                   {sups.map(sup => (
-                    <div
+                    <Accordion
                       key={sup.id}
-                      className="rounded-xl border overflow-hidden"
-                      style={{ borderColor: "var(--nt-line)" }}
-                    >
-                      <button
-                        className="w-full flex items-center justify-between p-4 text-left"
-                        style={{ background: "var(--nt-card)" }}
-                        onClick={() => setExpanded(expanded === sup.id ? null : sup.id)}
-                      >
+                      isOpen={expanded === sup.id}
+                      onToggle={() => setExpanded(expanded === sup.id ? null : sup.id)}
+                      header={
                         <span className="flex items-center gap-2 flex-1 min-w-0">
                           <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: c.text }} />
                           <span className="text-sm font-medium" style={{ color: "var(--nt-ink)" }}>
                             {sup.n}
                           </span>
                         </span>
-                        <span className="text-xs ml-2 flex-shrink-0" style={{ color: "var(--nt-soft)" }}>
-                          {expanded === sup.id ? "▲" : "▼"}
-                        </span>
-                      </button>
-
-                      {expanded === sup.id && (
+                      }
+                    >
+                      <Campo label="Qué hace" value={sup.q} />
+                      {l !== "r" && sup.d !== "—" && <Campo label="Dosis" value={sup.d} />}
+                      {l !== "r" && sup.w !== "—" && <Campo label="Cuándo" value={sup.w} />}
+                      {sup.c !== "—" && <Campo label="Precauciones" value={sup.c} />}
+                      {sup.f !== "—" && <Campo label="Alternativa alimentaria" value={sup.f} />}
+                      <p className="pt-1 italic" style={{ color: "var(--nt-soft)" }}>💡 {sup.nm}</p>
+                      {l === "r" && (
                         <div
-                          className="p-5 space-y-3 border-t text-xs"
-                          style={{ background: "var(--nt-bg)", borderColor: "var(--nt-line)" }}
+                          className="px-3 py-2 rounded-lg mt-1"
+                          style={{ background: "var(--nt-rbg)", color: "var(--nt-r)" }}
                         >
-                          <Campo label="Qué hace" value={sup.q} />
-                          {l !== "r" && sup.d !== "—" && <Campo label="Dosis" value={sup.d} />}
-                          {l !== "r" && sup.w !== "—" && <Campo label="Cuándo" value={sup.w} />}
-                          {sup.c !== "—" && <Campo label="Precauciones" value={sup.c} />}
-                          {sup.f !== "—" && <Campo label="Alternativa alimentaria" value={sup.f} />}
-                          <p className="pt-1 italic" style={{ color: "var(--nt-soft)" }}>💡 {sup.nm}</p>
-                          {l === "r" && (
-                            <div
-                              className="px-3 py-2 rounded-lg mt-1"
-                              style={{ background: "var(--nt-rbg)", color: "var(--nt-r)" }}
-                            >
-                              🚫 No recomendado. Nunca se muestran dosis.
-                            </div>
-                          )}
+                          🚫 No recomendado. Nunca se muestran dosis.
                         </div>
                       )}
-                    </div>
+                    </Accordion>
                   ))}
                 </div>
               </div>
@@ -235,14 +215,11 @@ export default function SuplementosPage() {
                 />
               </div>
 
-              <div
-                className="rounded-xl p-5 border mb-4"
-                style={{ background: "var(--nt-card)", borderColor: "var(--nt-line)" }}
-              >
+              <Card className="p-5 mb-4">
                 <p className="text-base font-medium" style={{ color: "var(--nt-ink)" }}>
                   {SUPQ[qIdx].q}
                 </p>
-              </div>
+              </Card>
 
               <div className="space-y-2 mb-4">
                 {qOpc[qIdx].map((op, i) => {
