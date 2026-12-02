@@ -363,6 +363,22 @@ export default function RetosPage() {
               <span style={{ color: "var(--nt-soft)" }}>→</span>
             </Link>
             <Link
+              href="/retos/coop-suple"
+              className="flex items-center gap-3 p-4 rounded-2xl"
+              style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
+            >
+              <span className="text-3xl">🤝</span>
+              <div className="flex-1 min-w-0">
+                <p className="font-bold" style={{ color: "var(--nt-dark)" }}>
+                  Coop Suple
+                </p>
+                <p className="text-sm" style={{ color: "var(--nt-soft)" }}>
+                  Asigna suplementos al equipo · Hasta 35 XP
+                </p>
+              </div>
+              <span style={{ color: "var(--nt-soft)" }}>→</span>
+            </Link>
+            <Link
               href="/jardin"
               className="flex items-center gap-3 p-4 rounded-2xl"
               style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
