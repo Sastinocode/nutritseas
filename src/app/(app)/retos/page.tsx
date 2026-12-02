@@ -347,6 +347,22 @@ export default function RetosPage() {
               <span style={{ color: "var(--nt-soft)" }}>→</span>
             </Link>
             <Link
+              href="/retos/arregla-plato"
+              className="flex items-center gap-3 p-4 rounded-2xl"
+              style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
+            >
+              <span className="text-3xl">🍽️</span>
+              <div className="flex-1 min-w-0">
+                <p className="font-bold" style={{ color: "var(--nt-dark)" }}>
+                  Arregla el plato
+                </p>
+                <p className="text-sm" style={{ color: "var(--nt-soft)" }}>
+                  Detecta y corrige los errores · Hasta 20 XP
+                </p>
+              </div>
+              <span style={{ color: "var(--nt-soft)" }}>→</span>
+            </Link>
+            <Link
               href="/jardin"
               className="flex items-center gap-3 p-4 rounded-2xl"
               style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
