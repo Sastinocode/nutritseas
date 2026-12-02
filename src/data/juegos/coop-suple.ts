@@ -19,16 +19,16 @@ export type SituacionCoop = {
 export const SITUACIONES_COOP: SituacionCoop[] = [
   {
     id: "padel-molino",
-    semana: "Semana del torneo de padel en Molino de Simon (Calasparra)",
+    semana: "Semana del torneo de pádel en Molino de Simón",
     objetivo:
-      "El equipo compite dos dias seguidos. Asigna a cada deportista los suplementos que mas le benefician.",
+      "El equipo compite dos días seguidos. Asigna a cada deportista los suplementos que más le benefician.",
     perfiles: [
       {
         id: "alex",
-        nombre: "Alex · Padel (mixto)",
+        nombre: "Alex · Pádel (mixto)",
         tipo: "mixto",
         contexto:
-          "Dos partidos al dia: necesita potencia en los puntos cortos y resistencia para aguantar la jornada.",
+          "Dos partidos al día: necesita potencia en los puntos cortos y resistencia para aguantar la jornada.",
         supIdeales: ["cre", "pro"],
         supAceptables: ["caf", "nit"],
       },
@@ -37,7 +37,7 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
         nombre: "Sam · Halterofilia (fuerza)",
         tipo: "fuerza",
         contexto:
-          "Entrena fuerza por las mananas antes de los partidos. Prioridad: recuperacion muscular y potencia.",
+          "Entrena fuerza por las mañanas antes de los partidos. Prioridad: recuperación muscular y potencia.",
         supIdeales: ["cre", "pro"],
         supAceptables: ["bet"],
       },
@@ -46,7 +46,7 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
         nombre: "Jordan · Ciclismo (resistencia)",
         tipo: "resistencia",
         contexto:
-          "Viene de una semana de entrenos largos. Necesita mantener el rendimiento aerobico y reponer depositos.",
+          "Viene de una semana de entrenos largos. Necesita mantener el rendimiento aeróbico y reponer depósitos.",
         supIdeales: ["nit", "pro"],
         supAceptables: ["cre", "carb"],
       },
@@ -56,7 +56,7 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
   },
   {
     id: "rio-remo",
-    semana: "Preparacion de la prueba de remo en Rio Segura (Valle de Ricote)",
+    semana: "Preparación de la prueba de remo en Río Segura (Valle de Ricote)",
     objetivo:
       "Tres deportistas con distintos roles en el bote. Cada uno necesita un apoyo diferente.",
     perfiles: [
@@ -65,7 +65,7 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
         nombre: "Marta · Remo (resistencia)",
         tipo: "resistencia",
         contexto:
-          "Proa del bote, mantiene el ritmo durante toda la prueba. Prioridad: oxigenacion muscular y energia sostenida.",
+          "Proa del bote, mantiene el ritmo durante toda la prueba. Prioridad: oxigenación muscular y energía sostenida.",
         supIdeales: ["nit", "carb"],
         supAceptables: ["pro", "caf"],
       },
@@ -74,7 +74,7 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
         nombre: "Luis · Remo fuerza (fuerza)",
         tipo: "fuerza",
         contexto:
-          "Popa del bote, genera la mayor potencia. Viene de un microciclo de fuerza maxima.",
+          "Popa del bote, genera la mayor potencia. Viene de un microciclo de fuerza máxima.",
         supIdeales: ["cre", "pro"],
         supAceptables: ["bic"],
       },
@@ -83,7 +83,7 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
         nombre: "Irene · Polideportivo (mixto)",
         tipo: "mixto",
         contexto:
-          "Deportista completa que combina remo con otros deportes. Necesita recuperacion y potencia.",
+          "Deportista completa que combina remo con otros deportes. Necesita recuperación y potencia.",
         supIdeales: ["pro", "cre"],
         supAceptables: ["nit", "caf"],
       },
@@ -93,25 +93,25 @@ export const SITUACIONES_COOP: SituacionCoop[] = [
   },
   {
     id: "balneario-acuatico",
-    semana: "Semana de entrenos intensivos en el Balneario de Archena (aquafitness + natacion)",
+    semana: "Semana de entrenos intensivos en el Balneario de Archena (aquafitness + natación)",
     objetivo:
-      "Tres perfiles muy distintos en un entorno acuatico. Elige los suplementos que mas se ajustan a cada uno.",
+      "Tres perfiles muy distintos en un entorno acuático. Elige los suplementos que más se ajustan a cada uno.",
     perfiles: [
       {
         id: "noa",
-        nombre: "Noa · Natacion (resistencia)",
+        nombre: "Noa · Natación (resistencia)",
         tipo: "resistencia",
         contexto:
-          "Nada 3000-4000 m al dia en la piscina termal del Balneario. Prioridad: aguantar el volumen y recuperar bien.",
+          "Nada 3000-4000 m al día en la piscina termal del Balneario. Prioridad: aguantar el volumen y recuperar bien.",
         supIdeales: ["nit", "carb"],
         supAceptables: ["pro"],
       },
       {
         id: "raul",
-        nombre: "Raul · Waterpolo (mixto)",
+        nombre: "Raúl · Waterpolo (mixto)",
         tipo: "mixto",
         contexto:
-          "Sesiones de waterpolo de alta intensidad: sprints, saltos y forcejeos. Necesita potencia y recuperacion.",
+          "Sesiones de waterpolo de alta intensidad: sprints, saltos y forcejeos. Necesita potencia y recuperación.",
         supIdeales: ["cre", "pro"],
         supAceptables: ["carb"],
       },
