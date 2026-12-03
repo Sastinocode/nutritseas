@@ -52,7 +52,7 @@ export default function ModalComparar({ a, b, onCerrar }: Props) {
           <p className="font-bold text-base" style={{ color: "var(--nt-dark)" }}>
             Comparar productos
           </p>
-          <button onClick={onCerrar}>
+          <button onClick={onCerrar} aria-label="Cerrar">
             <X size={20} style={{ color: "var(--nt-soft)" }} />
           </button>
         </div>
@@ -157,6 +157,10 @@ export default function ModalComparar({ a, b, onCerrar }: Props) {
             )}
           </div>
         </div>
+
+        <p className="text-[10px] text-center mt-4" style={{ color: "var(--nt-soft)" }}>
+          Datos: Open Food Facts (ODbL). Orientativo, para adultos sanos. No sustituye a un médico o dietista-nutricionista.
+        </p>
       </div>
     </div>
   )

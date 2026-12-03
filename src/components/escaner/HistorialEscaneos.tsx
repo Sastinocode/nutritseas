@@ -217,7 +217,13 @@ export default function HistorialEscaneos({ onProductoAnadido, onIrAEscanear }: 
   const ahora = new Date()
   const visibles = (lista ?? []).filter(e => !ocultos.has(e.id))
   const filtrados = ordenarEscaneos(filtrarEscaneos(visibles, filtros, ahora), orden)
-  const grupos = agruparPorFecha(filtrados, ahora)
+  // Los grupos por fecha solo tienen sentido con orden por fecha; si no, partirían el orden elegido.
+  const grupos =
+    orden === "reciente"
+      ? agruparPorFecha(filtrados, ahora)
+      : filtrados.length > 0
+        ? [{ grupo: orden, titulo: "", items: filtrados }]
+        : []
   const abierto = abiertoId ? (lista ?? []).find(e => e.id === abiertoId) ?? null : null
   const par =
     seleccionados.length === 2
@@ -325,7 +331,7 @@ export default function HistorialEscaneos({ onProductoAnadido, onIrAEscanear }: 
               onChange={texto => setFiltros(f => ({ ...f, texto }))}
               placeholder="Buscar por nombre o marca"
             />
-            <div className="flex flex-wrap gap-2">
+            <div className="flex gap-2 overflow-x-auto -mx-4 px-4" style={{ scrollbarWidth: "none" }}>
               <BotonFiltro
                 activo={filtros.soloFavoritos}
                 onClick={() => setFiltros(f => ({ ...f, soloFavoritos: !f.soloFavoritos }))}
@@ -379,7 +385,7 @@ export default function HistorialEscaneos({ onProductoAnadido, onIrAEscanear }: 
                 style={{
                   minHeight: 36,
                   background: modoComparar ? "var(--nt-dark)" : "var(--nt-card)",
-                  color: modoComparar ? "#fff" : "var(--nt-soft)",
+                  color: modoComparar ? "var(--nt-bg)" : "var(--nt-soft)",
                   border: "1px solid var(--nt-line)",
                 }}
               >
@@ -414,7 +420,7 @@ export default function HistorialEscaneos({ onProductoAnadido, onIrAEscanear }: 
                 <button
                   onClick={borrarTodo}
                   className="flex-1 rounded-xl text-sm font-semibold"
-                  style={{ minHeight: 44, background: "var(--nt-r)", color: "#fff" }}
+                  style={{ minHeight: 44, background: "var(--nt-r)", color: "var(--nt-bg)" }}
                 >
                   Sí, borrar todo
                 </button>
@@ -452,9 +458,11 @@ export default function HistorialEscaneos({ onProductoAnadido, onIrAEscanear }: 
           ) : (
             grupos.map(g => (
               <section key={g.grupo}>
-                <h3 className="text-sm font-semibold mb-4" style={{ color: "var(--nt-dark)" }}>
-                  {g.titulo}
-                </h3>
+                {g.titulo && (
+                  <h3 className="text-sm font-semibold mb-4" style={{ color: "var(--nt-dark)" }}>
+                    {g.titulo}
+                  </h3>
+                )}
                 <div className="space-y-4">
                   {g.items.map(e => (
                     <FilaEscaneo
@@ -506,7 +514,7 @@ function BotonFiltro({
   children: ReactNode
 }) {
   return (
-    <button onClick={onClick} aria-pressed={activo} aria-label={etiqueta} className="py-1.5">
+    <button onClick={onClick} aria-pressed={activo} aria-label={etiqueta} className="py-1.5 flex-shrink-0 whitespace-nowrap">
       <Chip
         color={activo ? "dark" : "soft"}
         style={activo ? { border: "1px solid var(--nt-dark)" } : { border: "1px solid var(--nt-line)" }}
@@ -565,6 +573,7 @@ function FilaEscaneo({
 }) {
   const [dx, setDx] = useState(0)
   const [arrastrando, setArrastrando] = useState(false)
+  const [fotoRota, setFotoRota] = useState(false)
   const inicioX = useRef<number | null>(null)
   const movido = useRef(false)
   const ns = e.datos?.nutriScore ?? null
@@ -626,10 +635,11 @@ function FilaEscaneo({
             aria-pressed={modoComparar ? seleccionado : undefined}
             className="flex items-center gap-3 flex-1 min-w-0 text-left"
           >
-            {e.imagen_url ? (
+            {e.imagen_url && !fotoRota ? (
               <img
                 src={e.imagen_url}
                 alt=""
+                onError={() => setFotoRota(true)}
                 className="w-12 h-12 rounded-lg object-contain flex-shrink-0"
                 style={{ background: "var(--nt-bg)" }}
               />
