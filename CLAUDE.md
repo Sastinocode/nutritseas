@@ -86,6 +86,47 @@ Todas las rutas `/(app)/*` están protegidas por `NavShell` (Server Component): 
 
 **Nunca** escribir colores hex directos en componentes. Usar siempre `var(--nt-*)`.
 
+## Sistema de diseño
+
+**Regla:** toda pantalla nueva usa los componentes de `src/components/ui/`. No crear `div` con estilos sueltos cuando existe un componente para ello.
+
+### Componentes disponibles
+
+| Componente | Para qué | Cuándo usarlo |
+|---|---|---|
+| `Card` | Contenedor base `rounded-xl border` con tokens de color | Cualquier bloque de contenido agrupado (tarjetas, secciones) |
+| `HeroCard` | Tarjeta de acento con gradiente `--nt-dark → --nt-mid` | El bloque protagonista de la pantalla (kcal, plato, nombre) |
+| `Accordion` | Sección plegable; barra lateral de color opcional (`accentColor`) | Suplementos, mitos, contenido largo que se puede colapsar |
+| `Chip` | Etiqueta pequeña con color semáforo o neutro (`g/a/r/dark/soft`) | Categorías inline, semáforos, badges de estado |
+| `FabButton` | Botón flotante redondeado grande (`rounded-full`) | Acción principal de la pantalla (Añadir, Escanear, Guardar) |
+| `SearchBar` | Input de búsqueda con icono lupa integrado | Filtrar listas de alimentos, platos, suplementos |
+| `CategoryGrid` | Rejilla de 2 o 3 columnas de tarjetas enlazadas (`Link`) | Hub de inicio y menús de categorías de módulos |
+| `NutrientRow` | Fila de macronutriente: punto de color, label, valor, barra opcional | Desglose de macros (proteína, HC, grasa, fibra) |
+| `ProgressRing` | Círculo SVG de progreso con contenido central personalizable | Kcal o proteína como protagonista visual redondo |
+| `BottomSheet` | Panel deslizante desde abajo con overlay oscuro | Detalles, pickers, confirmaciones sin salir de pantalla |
+| `Tabs` | Selector de pestaña: `segmented` (caja) o `pill` (pildoras con scroll) | Alternar entre vistas o filtros dentro de una pantalla |
+| `EmptyState` | Estado vacío centrado: emoji, título, descripción, acción opcional | Listas sin resultados o pantallas sin datos iniciales |
+| `Toast` | Notificación temporal flotante (`success/error/info`) | Feedback de acciones: guardado, error, confirmación |
+| `Skeleton` / `SkeletonCard` | Placeholder animado de carga | Sustituir contenido mientras llega de Supabase |
+
+### Espaciado estándar
+
+```
+Contenedor:    px-4 py-6 max-w-2xl mx-auto pb-safe
+Entre secciones: space-y-6
+Cabecera de sección: mb-4 (texto sm font-semibold --nt-dark)
+Listas de tarjetas: space-y-4
+```
+
+### Navegación (BottomNav)
+
+5 pestañas fijas. Icono activo con barrita `h-0.5 w-8` arriba, `text-[11px]`.
+
+- **Alumno:** Inicio (`/`) · Mi dieta (`/dieta`) · Aprende (`/aprende`) · Retos (`/retos`) · Clase (`/clase`)
+- **Profe:** Inicio (`/`) · Mi dieta (`/dieta`) · Aprende (`/aprende`) · Retos (`/retos`) · Panel (`/clase/panel`)
+
+Suplementos, Laboratorio y Tareas son accesibles desde las tarjetas de Inicio, no desde el nav.
+
 ## Reglas de seguridad (NO tocar sin consenso)
 
 1. Sin IMC, "peso ideal" ni comparaciones de cuerpos.
