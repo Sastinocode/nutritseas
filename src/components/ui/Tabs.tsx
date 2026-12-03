@@ -41,7 +41,7 @@ export function Tabs({
             className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors"
             style={
               current === t.id
-                ? { background: "var(--nt-dark)", color: "#fff" }
+                ? { background: "var(--nt-dark)", color: "var(--nt-bg)" }
                 : { background: "var(--nt-card)", color: "var(--nt-soft)", border: "1px solid var(--nt-line)" }
             }
           >
@@ -65,7 +65,7 @@ export function Tabs({
           className="flex-1 py-2 rounded-lg text-xs font-medium transition-colors"
           style={
             current === t.id
-              ? { background: "var(--nt-dark)", color: "#fff" }
+              ? { background: "var(--nt-dark)", color: "var(--nt-bg)" }
               : { color: "var(--nt-soft)" }
           }
         >

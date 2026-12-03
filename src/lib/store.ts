@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Sexo } from "./nutricion";
-import { borrarDatosPersonales } from "./datosLocales";
+import { CLAVE_STORE, cerrarSesionLocal, prepararDatosDeUsuario, type ModoCierre } from "./datosLocales";
 
 export interface Perfil {
   nombre: string;
@@ -30,7 +30,7 @@ interface NutriStore {
   marcarSeccion: (id: string) => void;
   guardarPuntuacion: (key: keyof Omit<Progreso, "seccionesVistas">, valor: number) => void;
   resetProgreso: () => void;
-  resetAll: () => void;
+  resetAll: (uid: string | null, modo: ModoCierre) => void;
 }
 
 const perfilInicial: Perfil = {
@@ -80,10 +80,14 @@ export const useNutriStore = create<NutriStore>()(
       resetProgreso: () =>
         set({ progreso: progresoInicial }),
 
-      // Al cerrar sesión: el móvil puede ser compartido, no debe quedar nada personal.
-      resetAll: () => {
+      // Al cerrar sesión. "normal": lo que solo está en el móvil se guarda aparte a nombre
+      // del usuario. "borrar": se borra todo lo suyo. En ambos casos no queda nada a la vista.
+      resetAll: (uid, modo) => {
+        if (typeof window === "undefined") return set({ perfil: perfilInicial, progreso: progresoInicial })
+        // Primero se aparta (el store aún guarda los datos reales), luego se vacía.
+        cerrarSesionLocal(window.localStorage, uid, modo)
         set({ perfil: perfilInicial, progreso: progresoInicial })
-        if (typeof window !== "undefined") borrarDatosPersonales(window.localStorage)
+        window.localStorage.removeItem(CLAVE_STORE)
       }
     }),
     {
@@ -96,3 +100,17 @@ export const useNutriStore = create<NutriStore>()(
     }
   )
 );
+
+// Al entrar: recupera los datos que este usuario dejó guardados en el móvil (si los hay)
+// y aparta los de otro usuario que hubiera dentro.
+export function entrarComoUsuario(uid: string): void {
+  if (typeof window === "undefined") return
+  const ls = window.localStorage
+  prepararDatosDeUsuario(ls, uid)
+  if (ls.getItem(CLAVE_STORE)) {
+    void useNutriStore.persist.rehydrate()
+  } else {
+    useNutriStore.setState({ perfil: perfilInicial, progreso: progresoInicial })
+    ls.removeItem(CLAVE_STORE)
+  }
+}

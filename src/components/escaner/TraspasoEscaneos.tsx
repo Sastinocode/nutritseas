@@ -6,6 +6,8 @@ import { consultarOFF } from "@/lib/openfoodfacts"
 import { registrarEscaneo } from "@/lib/escaneos"
 import { traspasarHistorialLocal, LS_HISTORIAL_ANTIGUO } from "@/lib/traspasoEscaneos"
 import { vaciarCola, LS_COLA_ESCANEOS } from "@/lib/colaEscaneos"
+import { anotarPropietarioSiFalta, guardadoDe, propietarioActual } from "@/lib/datosLocales"
+import { entrarComoUsuario } from "@/lib/store"
 
 let enMarcha = false
 
@@ -55,12 +57,36 @@ async function sincronizar() {
   }
 }
 
-// Sin interfaz: sincroniza en segundo plano al entrar y cada vez que vuelve la red.
+// Si se entró sin pasar por /auth (o con datos de otro usuario en el móvil), se ponen
+// en su sitio los datos de quien tiene la sesión y se recarga para que las pantallas los lean.
+async function comprobarDueno() {
+  try {
+    const { data } = await createClient().auth.getSession()
+    const uid = data.session?.user.id
+    if (!uid) return
+    const propietario = propietarioActual(localStorage)
+    if ((propietario && propietario !== uid) || localStorage.getItem(guardadoDe(uid))) {
+      entrarComoUsuario(uid)
+      window.location.reload()
+    } else {
+      anotarPropietarioSiFalta(localStorage, uid)
+    }
+  } catch {}
+}
+
+// Sin interfaz: sincroniza en segundo plano al entrar, cuando vuelve la red y cuando
+// Supabase renueva la sesión (tras estar sin conexión más de una hora).
 export function TraspasoEscaneos() {
   useEffect(() => {
-    sincronizar()
+    comprobarDueno().then(sincronizar)
     window.addEventListener("online", sincronizar)
-    return () => window.removeEventListener("online", sincronizar)
+    const { data } = createClient().auth.onAuthStateChange(evento => {
+      if (evento === "TOKEN_REFRESHED" || evento === "SIGNED_IN") void sincronizar()
+    })
+    return () => {
+      window.removeEventListener("online", sincronizar)
+      data.subscription.unsubscribe()
+    }
   }, [])
 
   return null

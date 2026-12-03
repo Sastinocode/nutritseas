@@ -7,6 +7,7 @@ import type { ProductoOFF } from "@/lib/openfoodfacts"
 import { createClient } from "@/lib/supabase/client"
 import { registrarEscaneo } from "@/lib/escaneos"
 import { encolarEscaneo } from "@/lib/colaEscaneos"
+import { propietarioActual } from "@/lib/datosLocales"
 import ProductCard from "./ProductCard"
 
 // BarcodeDetector API (Chrome 83+, Safari iOS 17+)
@@ -23,8 +24,10 @@ type Estado = "idle" | "scanning" | "loading" | "result" | "error" | "sin_red" |
 async function guardarEscaneo(codigo: string, p: ProductoOFF | null): Promise<boolean> {
   try {
     const supabase = createClient()
-    const { data } = await supabase.auth.getSession()
-    const uid = data.session?.user.id
+    // Sin red más de una hora la sesión caduca y getSession no da usuario: el escaneo
+    // se guarda igualmente a nombre de quien es el dueño de los datos de este móvil.
+    const sesion = await supabase.auth.getSession().catch(() => null)
+    const uid = sesion?.data.session?.user.id ?? propietarioActual(localStorage)
     if (!uid) return false
     if (p && navigator.onLine !== false && (await registrarEscaneo(supabase, p))) return true
     encolarEscaneo(localStorage, uid, codigo, p)

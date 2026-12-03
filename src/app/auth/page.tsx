@@ -2,6 +2,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
+import { entrarComoUsuario } from "@/lib/store"
 
 type Modo = "login" | "registro"
 
@@ -18,13 +19,14 @@ export default function AuthPage() {
     setError(null)
     const form = new FormData(e.currentTarget)
     const supabase = createClient()
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: form.get("email") as string,
       password: form.get("password") as string,
     })
     if (error) {
       setError("Correo o contraseña incorrectos.")
     } else {
+      if (data.user) entrarComoUsuario(data.user.id)
       router.push("/")
       router.refresh()
     }
@@ -68,6 +70,7 @@ export default function AuthPage() {
       await supabase
         .from("perfiles")
         .upsert({ id: data.user.id, nombre }, { onConflict: "id", ignoreDuplicates: true })
+      entrarComoUsuario(data.user.id)
       router.push("/")
       router.refresh()
     } else {
