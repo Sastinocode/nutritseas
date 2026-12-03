@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react"
 import { Camera, Keyboard, RotateCcw, Scale, X } from "lucide-react"
 import { buscarPorCodigoBarras } from "@/lib/openfoodfacts"
 import type { ProductoOFF } from "@/lib/openfoodfacts"
+import { createClient } from "@/lib/supabase/client"
+import { listarEscaneos, productoDesdeEscaneo, registrarEscaneo } from "@/lib/escaneos"
 import ProductCard from "./ProductCard"
 import ModalComparar from "./ModalComparar"
 
@@ -15,9 +17,6 @@ declare class BarcodeDetector {
 }
 
 type Estado = "idle" | "scanning" | "loading" | "result" | "error" | "manual"
-
-const LS_HISTORIAL = "nt_historial_escaner_v1"
-const LS_CACHE     = "nt_off_cache_v1"
 
 function nsBadge(g: string | null) {
   if (!g) return null
@@ -46,19 +45,9 @@ export default function BarcodeScanner({ onProductoAnadido }: Props) {
   const detectorRef = useRef<InstanceType<typeof BarcodeDetector> | null>(null)
   const escaneandoRef = useRef(false)
 
-  function cargarHistorial() {
-    try {
-      const hist: string[] = JSON.parse(localStorage.getItem(LS_HISTORIAL) ?? "[]")
-      const cache: Record<string, { producto: ProductoOFF; ts: number }> = JSON.parse(
-        localStorage.getItem(LS_CACHE) ?? "{}"
-      )
-      const productos = hist
-        .map(b => cache[b]?.producto)
-        .filter((p): p is ProductoOFF => !!p)
-      setHistorial(productos)
-    } catch {
-      setHistorial([])
-    }
+  async function cargarHistorial() {
+    const filas = await listarEscaneos(createClient())
+    if (filas) setHistorial(filas.map(productoDesdeEscaneo))
   }
 
   function soportaBarcodeDetector() {
@@ -122,6 +111,7 @@ export default function BarcodeScanner({ onProductoAnadido }: Props) {
     if (p) {
       setProducto(p)
       setEstado("result")
+      registrarEscaneo(createClient(), p).then(ok => { if (ok) cargarHistorial() })
     } else {
       setEstado("error")
     }

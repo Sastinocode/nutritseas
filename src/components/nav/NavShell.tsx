@@ -4,6 +4,7 @@ import { Sidebar } from "./Sidebar"
 import { BottomNav } from "./BottomNav"
 import { UserMenu } from "./UserMenu"
 import { SignOutButton } from "@/components/auth/SignOutButton"
+import { TraspasoEscaneos } from "@/components/escaner/TraspasoEscaneos"
 
 export async function NavShell() {
   const supabase = await createClient()
@@ -86,6 +87,7 @@ export async function NavShell() {
       <Sidebar esProfe={esProfe} nombre={nombre} />
       <BottomNav esProfe={esProfe} />
       <UserMenu nombre={nombre} />
+      <TraspasoEscaneos />
     </>
   )
 }

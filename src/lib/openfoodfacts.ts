@@ -21,7 +21,13 @@ export interface ProductoOFF {
   nova: 1 | 2 | 3 | 4 | null
   alergenos: string[]
   aditivos: string[]
+  ingredientes?: string | null
 }
+
+export type ResultadoOFF =
+  | { tipo: "ok"; producto: ProductoOFF }
+  | { tipo: "no_existe" }
+  | { tipo: "error" }
 
 type CacheEntry = { producto: ProductoOFF; ts: number }
 const CACHE_KEY = "nt_off_cache_v1"
@@ -104,6 +110,24 @@ function mapearProducto(barcode: string, raw: any): ProductoOFF {
     nova: mapearNova(p.nova_group),
     alergenos: extraerAlergenos(p.allergens_tags),
     aditivos: extraerAditivos(p.additives_tags),
+    ingredientes: p.ingredients_text_es || p.ingredients_text || null,
+  }
+}
+
+// Consulta Open Food Facts sin caché. Distingue "no existe" de "fallo de red/servidor".
+export async function consultarOFF(barcode: string): Promise<ResultadoOFF> {
+  try {
+    const res = await fetch(
+      `https://world.openfoodfacts.org/api/v3/product/${barcode}.json`,
+      { headers: { "User-Agent": "NutriTSEAS/1.0" } },
+    )
+    if (res.status === 404) return { tipo: "no_existe" }
+    if (!res.ok) return { tipo: "error" }
+    const data = await res.json()
+    if (data.status !== 1 && data.result?.id !== "product_found") return { tipo: "no_existe" }
+    return { tipo: "ok", producto: mapearProducto(barcode, data) }
+  } catch {
+    return { tipo: "error" }
   }
 }
 
@@ -116,20 +140,9 @@ export async function buscarPorCodigoBarras(
     return entrada.producto
   }
 
-  try {
-    const res = await fetch(
-      `https://world.openfoodfacts.org/api/v3/product/${barcode}.json`,
-      { headers: { "User-Agent": "NutriTSEAS/1.0" } },
-    )
-    if (!res.ok) return null
-    const data = await res.json()
-    if (data.status !== 1 && data.result?.id !== "product_found") return null
-
-    const producto = mapearProducto(barcode, data)
-    cache[barcode] = { producto, ts: Date.now() }
-    escribirCache(cache)
-    return producto
-  } catch {
-    return null
-  }
+  const r = await consultarOFF(barcode)
+  if (r.tipo !== "ok") return null
+  cache[barcode] = { producto: r.producto, ts: Date.now() }
+  escribirCache(cache)
+  return r.producto
 }

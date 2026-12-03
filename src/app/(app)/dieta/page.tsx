@@ -48,7 +48,6 @@ type DiarioDieta = Record<string, EntradaDieta[]>
 
 const LS_KEY = "nt_diario_v1"
 const LS_ESCANEADOS = "nt_escaneados_productos_v1"
-const LS_HISTORIAL_SCAN = "nt_historial_escaner_v1"
 
 function leerDiario(): DiarioDieta {
   try {
@@ -288,12 +287,6 @@ export default function DietaPage() {
       )
       store[id] = alimento
       localStorage.setItem(LS_ESCANEADOS, JSON.stringify(store))
-
-      const hist: string[] = JSON.parse(
-        localStorage.getItem(LS_HISTORIAL_SCAN) ?? "[]"
-      )
-      const updated = [prod.barcode, ...hist.filter(b => b !== prod.barcode)].slice(0, 20)
-      localStorage.setItem(LS_HISTORIAL_SCAN, JSON.stringify(updated))
     } catch {}
     addEntrada(id, gramos)
   }
