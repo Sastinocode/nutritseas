@@ -269,13 +269,21 @@ export default function BarcodeScanner({ onProductoAnadido }: Props) {
       )}
 
       {estado === "manual" && (
-        <div className="flex flex-col gap-4 pt-4">
+        <form
+          className="flex flex-col gap-4 pt-4"
+          onSubmit={e => {
+            e.preventDefault()
+            if (codigoManual.trim()) buscar(codigoManual.trim())
+          }}
+        >
           <p className="text-sm font-semibold" style={{ color: "var(--nt-dark)" }}>
             Introduce el código de barras
           </p>
           <input
             type="number"
             inputMode="numeric"
+            enterKeyHint="search"
+            aria-label="Código de barras"
             placeholder="Ej: 8410297000013"
             value={codigoManual}
             onChange={e => setCodigoManual(e.target.value)}
@@ -288,7 +296,7 @@ export default function BarcodeScanner({ onProductoAnadido }: Props) {
           />
           <div className="flex gap-3">
             <button
-              onClick={() => codigoManual.trim() && buscar(codigoManual.trim())}
+              type="submit"
               className="flex-1 py-3 rounded-xl text-sm font-semibold"
               style={{
                 background: codigoManual.trim() ? "var(--nt-mid)" : "var(--nt-line)",
@@ -298,6 +306,7 @@ export default function BarcodeScanner({ onProductoAnadido }: Props) {
               Buscar
             </button>
             <button
+              type="button"
               onClick={() => setEstado("idle")}
               className="px-4 py-3 rounded-xl"
               style={{ background: "var(--nt-card)", color: "var(--nt-soft)" }}
@@ -305,7 +314,7 @@ export default function BarcodeScanner({ onProductoAnadido }: Props) {
               <X size={16} />
             </button>
           </div>
-        </div>
+        </form>
       )}
     </div>
   )

@@ -70,7 +70,8 @@ export default function HistorialEscaneos({ onProductoAnadido, onIrAEscanear }: 
   const pendientes = useRef(new Map<string, ReturnType<typeof setTimeout>>())
 
   const [lista, setLista] = useState<Escaneo[] | null>(null)
-  const [sinConexion, setSinConexion] = useState(false)
+  const [fallo, setFallo] = useState<null | "red" | "otro">(null)
+  const [reintentando, setReintentando] = useState(false)
   const [filtros, setFiltros] = useState<FiltrosHistorial>(FILTROS_VACIOS)
   const [orden, setOrden] = useState<OrdenHistorial>("reciente")
   const [ocultos, setOcultos] = useState<Set<string>>(new Set())
@@ -88,32 +89,44 @@ export default function HistorialEscaneos({ onProductoAnadido, onIrAEscanear }: 
   )
   const cerrarAviso = useCallback(() => setAviso(null), [])
 
-  useEffect(() => {
-    let vivo = true
-    ;(async () => {
-      const { data } = await supabase.auth.getSession()
-      const uid = data.session?.user.id ?? null
+  const cargar = useCallback(
+    async (sigueVivo: () => boolean = () => true) => {
+      const sesion = await supabase.auth.getSession().catch(() => null)
+      const uid = sesion?.data.session?.user.id ?? null
       uidRef.current = uid
       const copia = uid ? leerCacheHistorial(uid) : null
-      if (copia && vivo) setLista(copia)
+      if (copia && sigueVivo()) setLista(copia)
       const filas = await listarEscaneos(supabase)
-      if (!vivo) return
+      if (!sigueVivo()) return
       if (filas) {
         setLista(filas)
-        setSinConexion(false)
+        setFallo(null)
       } else {
-        setSinConexion(true)
+        // "Sin conexión" solo si el móvil dice que no hay red; cualquier otro fallo se puede reintentar.
+        setFallo(navigator.onLine === false ? "red" : "otro")
         setLista(copia ?? [])
       }
-    })()
+    },
+    [supabase],
+  )
+
+  useEffect(() => {
+    let vivo = true
+    cargar(() => vivo)
     return () => {
       vivo = false
     }
-  }, [supabase])
+  }, [cargar])
+
+  async function reintentar() {
+    setReintentando(true)
+    await cargar()
+    setReintentando(false)
+  }
 
   useEffect(() => {
-    if (lista && uidRef.current && !sinConexion) guardarCacheHistorial(uidRef.current, lista)
-  }, [lista, sinConexion])
+    if (lista && uidRef.current && !fallo) guardarCacheHistorial(uidRef.current, lista)
+  }, [lista, fallo])
 
   // Si se sale de la pantalla con borrados pendientes de "Deshacer", se ejecutan igualmente.
   useEffect(() => {
@@ -198,8 +211,10 @@ export default function HistorialEscaneos({ onProductoAnadido, onIrAEscanear }: 
       }
     } else if (r.tipo === "no_existe") {
       avisar("Ya no está en Open Food Facts. Se mantienen los datos guardados.")
-    } else {
+    } else if (navigator.onLine === false) {
       avisar("Sin conexión. Se muestran los datos guardados.", "error")
+    } else {
+      avisar("No se ha podido actualizar. Inténtalo de nuevo.", "error")
     }
     setActualizando(false)
   }
@@ -290,15 +305,25 @@ export default function HistorialEscaneos({ onProductoAnadido, onIrAEscanear }: 
   }
 
   const hayAlgo = visibles.length > 0
+  // El aviso de fallo va arriba de la lista; si no hay lista, lo dice el estado vacío.
+  const conLista = lista !== null && (hayAlgo || hayFiltros(filtros))
 
   return (
     <div className="pb-28 space-y-6">
-      {sinConexion && (
+      {fallo === "red" && conLista && (
         <Card className="p-3 flex items-center gap-2">
           <WifiOff size={16} style={{ color: "var(--nt-soft)" }} />
           <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
             Sin conexión: ves la copia guardada en este móvil.
           </p>
+        </Card>
+      )}
+      {fallo === "otro" && conLista && (
+        <Card className="p-3 flex items-center gap-3">
+          <p className="text-xs flex-1" style={{ color: "var(--nt-soft)" }}>
+            No se ha podido cargar. Inténtalo de nuevo. Ves la copia guardada en este móvil.
+          </p>
+          <BotonReintentar onClick={reintentar} cargando={reintentando} />
         </Card>
       )}
 
@@ -309,11 +334,18 @@ export default function HistorialEscaneos({ onProductoAnadido, onIrAEscanear }: 
           <SkeletonCard lines={2} />
         </div>
       ) : !hayAlgo && !hayFiltros(filtros) ? (
-        sinConexion ? (
+        fallo === "red" ? (
           <EmptyState
             icon="📶"
             title="Sin conexión"
             description="Cuando vuelvas a tener red verás aquí tu historial."
+          />
+        ) : fallo === "otro" ? (
+          <EmptyState
+            icon="⚠️"
+            title="No se ha podido cargar"
+            description="Inténtalo de nuevo."
+            action={<BotonReintentar onClick={reintentar} cargando={reintentando} />}
           />
         ) : (
           <EmptyState
@@ -521,6 +553,20 @@ function BotonFiltro({
       >
         {children}
       </Chip>
+    </button>
+  )
+}
+
+function BotonReintentar({ onClick, cargando }: { onClick: () => void; cargando: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={cargando}
+      className="inline-flex items-center gap-2 px-4 rounded-full text-sm font-semibold flex-shrink-0 disabled:opacity-60"
+      style={{ minHeight: 44, background: "var(--nt-dark)", color: "var(--nt-bg)" }}
+    >
+      <RefreshCw size={16} className={cargando ? "animate-spin" : ""} />
+      {cargando ? "Cargando…" : "Reintentar"}
     </button>
   )
 }

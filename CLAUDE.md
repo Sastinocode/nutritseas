@@ -57,7 +57,7 @@ Todas las rutas `/(app)/*` están protegidas por `NavShell` (Server Component): 
 - `xp_log(id, alumno_id, fuente, xp, created_at)` – registro append-only de cada suma de XP. RLS: alumno lee solo sus filas; nadie inserta directamente (solo `fn_sumar_xp`). Índice por `(alumno_id, fecha_madrid, fuente)`.
 
 ### Vistas
-- `ranking_clase` – solo `SELECT`, solo `authenticated`, filtra `estado='activo' AND rol='alumno'`
+- `ranking_clase` – solo `SELECT`, solo `authenticated`, filtra `estado='activo' AND rol='alumno'`. Es SECURITY DEFINER **a propósito** (decidido con Sebas, 2026-12-03): así el alumno ve la clasificación sin tener permiso para leer la tabla `perfiles` de sus compañeros. El aviso `security_definer_view` de Supabase se deja como está.
 
 ### Triggers
 - `trg_alta_directa` ON `perfiles` BEFORE INSERT → fija `estado='activo'` y `rol='alumno'`

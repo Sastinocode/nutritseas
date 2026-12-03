@@ -262,7 +262,7 @@ export default function AprendePage() {
                 <h3 className="font-semibold text-sm" style={{ color: "var(--nt-ink)" }}>{v.nombre}</h3>
                 <span
                   className="text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap"
-                  style={{ background: v.color, color: "#fff" }}
+                  style={{ background: "var(--nt-card)", color: "var(--nt-ink)", border: `1.5px solid ${v.color}` }}
                 >
                   {v.intensidad}
                 </span>

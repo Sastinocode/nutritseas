@@ -119,7 +119,7 @@ export default function HomePage() {
         <h1 className="text-3xl font-bold leading-tight mb-2">
           Come bien, rinde más
         </h1>
-        <p className="text-sm" style={{ opacity: 0.8 }}>
+        <p className="text-sm" style={{ opacity: 0.9 }}>
           Nutrición deportiva y suplementación · TSEAS 26/27 · UD6
         </p>
       </HeroCard>

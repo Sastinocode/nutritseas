@@ -31,8 +31,8 @@ export function Tabs({
   if (variant === "pill") {
     return (
       <div
-        className={`flex gap-2 overflow-x-auto pb-1 mb-6 ${className}`}
-        style={style}
+        className={`flex gap-2 overflow-x-auto pb-1 mb-6 [&::-webkit-scrollbar]:hidden ${className}`}
+        style={{ scrollbarWidth: "none", ...style }}
       >
         {tabs.map(t => (
           <button

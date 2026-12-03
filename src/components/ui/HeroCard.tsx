@@ -12,7 +12,7 @@ export function HeroCard({ children, className = "", style }: HeroCardProps) {
       className={`rounded-3xl px-6 py-10 text-center ${className}`}
       style={{
         background: "linear-gradient(135deg, var(--nt-dark), var(--nt-mid))",
-        color: "#fff",
+        color: "var(--nt-bg)",
         ...style,
       }}
     >
