@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Sexo } from "./nutricion";
+import { borrarDatosPersonales } from "./datosLocales";
 
 export interface Perfil {
   nombre: string;
@@ -79,8 +80,11 @@ export const useNutriStore = create<NutriStore>()(
       resetProgreso: () =>
         set({ progreso: progresoInicial }),
 
-      resetAll: () =>
+      // Al cerrar sesión: el móvil puede ser compartido, no debe quedar nada personal.
+      resetAll: () => {
         set({ perfil: perfilInicial, progreso: progresoInicial })
+        if (typeof window !== "undefined") borrarDatosPersonales(window.localStorage)
+      }
     }),
     {
       name: "nutritseas-v1",

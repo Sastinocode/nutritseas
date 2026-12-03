@@ -11,7 +11,7 @@ const localStorageMock = {
 vi.stubGlobal("localStorage", localStorageMock)
 
 // Importar después del stub
-const { buscarPorCodigoBarras } = await import("./openfoodfacts")
+const { buscarPorCodigoBarras, buscarConCache } = await import("./openfoodfacts")
 
 const BARCODE = "8410297000013"
 const CACHE_KEY = "nt_off_cache_v1"
@@ -110,6 +110,16 @@ describe("buscarPorCodigoBarras", () => {
     const p = await buscarPorCodigoBarras(BARCODE)
     expect(p!.nombre).toBe("Leche Entera")
     expect(vi.mocked(fetch)).toHaveBeenCalledOnce()
+  })
+
+  it("4b. sin red, usa la copia caducada; sin copia, avisa de error (no de 'no existe')", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")))
+    const oldTs = Date.now() - 30 * 24 * 60 * 60 * 1000
+    store[CACHE_KEY] = JSON.stringify({ [BARCODE]: { producto: { barcode: BARCODE, nombre: "Old" }, ts: oldTs } })
+
+    const r = await buscarConCache(BARCODE)
+    expect(r.tipo === "ok" && r.producto.nombre).toBe("Old")
+    expect((await buscarConCache("0000000000000")).tipo).toBe("error")
   })
 
   it("5. campos nutrientes ausentes → mapeados a 0", async () => {

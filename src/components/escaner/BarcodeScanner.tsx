@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Camera, Keyboard, RotateCcw, X } from "lucide-react"
-import { buscarPorCodigoBarras } from "@/lib/openfoodfacts"
+import { buscarConCache } from "@/lib/openfoodfacts"
 import type { ProductoOFF } from "@/lib/openfoodfacts"
 import { createClient } from "@/lib/supabase/client"
 import { registrarEscaneo } from "@/lib/escaneos"
+import { encolarEscaneo } from "@/lib/colaEscaneos"
 import ProductCard from "./ProductCard"
 
 // BarcodeDetector API (Chrome 83+, Safari iOS 17+)
@@ -15,7 +16,23 @@ declare class BarcodeDetector {
   static getSupportedFormats(): Promise<string[]>
 }
 
-type Estado = "idle" | "scanning" | "loading" | "result" | "error" | "manual"
+type Estado = "idle" | "scanning" | "loading" | "result" | "error" | "sin_red" | "manual"
+
+// Sube el escaneo al historial; si no se puede (sin red), lo deja en el móvil
+// para subirlo cuando vuelva la conexión. Devuelve si quedó guardado de alguna forma.
+async function guardarEscaneo(codigo: string, p: ProductoOFF | null): Promise<boolean> {
+  try {
+    const supabase = createClient()
+    const { data } = await supabase.auth.getSession()
+    const uid = data.session?.user.id
+    if (!uid) return false
+    if (p && navigator.onLine !== false && (await registrarEscaneo(supabase, p))) return true
+    encolarEscaneo(localStorage, uid, codigo, p)
+    return true
+  } catch {
+    return false
+  }
+}
 
 interface Props {
   onProductoAnadido: (producto: ProductoOFF, gramos: number) => void
@@ -25,6 +42,7 @@ export default function BarcodeScanner({ onProductoAnadido }: Props) {
   const [estado, setEstado] = useState<Estado>("idle")
   const [producto, setProducto] = useState<ProductoOFF | null>(null)
   const [codigoManual, setCodigoManual] = useState("")
+  const [codigoPendiente, setCodigoPendiente] = useState<string | null>(null)
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -87,11 +105,15 @@ export default function BarcodeScanner({ onProductoAnadido }: Props) {
 
   async function buscar(barcode: string) {
     setEstado("loading")
-    const p = await buscarPorCodigoBarras(barcode)
-    if (p) {
-      setProducto(p)
+    const r = await buscarConCache(barcode)
+    if (r.tipo === "ok") {
+      setProducto(r.producto)
       setEstado("result")
-      registrarEscaneo(createClient(), p)
+      guardarEscaneo(barcode, r.producto)
+    } else if (r.tipo === "error") {
+      const guardado = await guardarEscaneo(barcode, null)
+      setCodigoPendiente(guardado ? barcode : null)
+      setEstado("sin_red")
     } else {
       setEstado("error")
     }
@@ -220,6 +242,26 @@ export default function BarcodeScanner({ onProductoAnadido }: Props) {
               <Keyboard size={16} /> Manual
             </button>
           </div>
+        </div>
+      )}
+
+      {estado === "sin_red" && (
+        <div className="flex flex-col items-center gap-5 pt-10 px-4">
+          <p className="text-base font-semibold" style={{ color: "var(--nt-dark)" }}>
+            Sin conexión
+          </p>
+          <p className="text-sm text-center" style={{ color: "var(--nt-soft)" }}>
+            {codigoPendiente
+              ? `Hemos guardado el código ${codigoPendiente} en tu móvil. Lo verás en tu historial cuando vuelva la red.`
+              : "No se ha podido buscar el producto. Inténtalo cuando tengas conexión."}
+          </p>
+          <button
+            onClick={reintentar}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold"
+            style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}
+          >
+            <RotateCcw size={16} /> Escanear otro
+          </button>
         </div>
       )}
 

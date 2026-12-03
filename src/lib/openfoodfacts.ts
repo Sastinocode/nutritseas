@@ -131,18 +131,25 @@ export async function consultarOFF(barcode: string): Promise<ResultadoOFF> {
   }
 }
 
-export async function buscarPorCodigoBarras(
-  barcode: string,
-): Promise<ProductoOFF | null> {
+// Usa la caché de 7 días; sin red, vale también una copia caducada.
+export async function buscarConCache(barcode: string): Promise<ResultadoOFF> {
   const cache = leerCache()
   const entrada = cache[barcode]
   if (entrada && Date.now() - entrada.ts < TTL_MS) {
-    return entrada.producto
+    return { tipo: "ok", producto: entrada.producto }
   }
 
   const r = await consultarOFF(barcode)
-  if (r.tipo !== "ok") return null
+  if (r.tipo === "error" && entrada) return { tipo: "ok", producto: entrada.producto }
+  if (r.tipo !== "ok") return r
   cache[barcode] = { producto: r.producto, ts: Date.now() }
   escribirCache(cache)
-  return r.producto
+  return r
+}
+
+export async function buscarPorCodigoBarras(
+  barcode: string,
+): Promise<ProductoOFF | null> {
+  const r = await buscarConCache(barcode)
+  return r.tipo === "ok" ? r.producto : null
 }
