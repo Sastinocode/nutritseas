@@ -20,6 +20,12 @@
   --nt-r:      #C0392B;
   --nt-rbg:    #FDEDEC;
 
+  /* Texto legible (>= 4,5:1 en claro y oscuro):
+     --nt-on-mid  encima de fondos sólidos morados (--nt-dark, --nt-mid) o --nt-soft
+     --nt-a-text  texto ámbar sobre --nt-abg, --nt-card o --nt-bg */
+  --nt-on-mid: #FFFFFF;
+  --nt-a-text: #8A5A00;
+
   /* Macros: colores fijos, nunca cambian */
   --nt-carb:   #F9A825;
   --nt-prot:   #E64A19;
@@ -77,6 +83,8 @@
     --nt-g:     #7FD68A;
     --nt-a:     #F0C060;
     --nt-r:     #F28B82;
+    --nt-on-mid: #161119;
+    --nt-a-text: #F0C060;
     --background: var(--nt-bg);
     --foreground: var(--nt-ink);
   }
@@ -97,6 +105,8 @@
   --nt-g:     #7FD68A;
   --nt-a:     #F0C060;
   --nt-r:     #F28B82;
+  --nt-on-mid: #161119;
+  --nt-a-text: #F0C060;
   --background: var(--nt-bg);
   --foreground: var(--nt-ink);
 }
@@ -117,6 +127,8 @@
   --color-nt-abg:     var(--nt-abg);
   --color-nt-r:       var(--nt-r);
   --color-nt-rbg:     var(--nt-rbg);
+  --color-nt-on-mid:  var(--nt-on-mid);
+  --color-nt-a-text:  var(--nt-a-text);
   --color-nt-carb:    var(--nt-carb);
   --color-nt-prot:    var(--nt-prot);
   --color-nt-fat:     var(--nt-fat);

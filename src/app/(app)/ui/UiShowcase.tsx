@@ -183,7 +183,7 @@ export function UiShowcase() {
       <Section title="BottomSheet">
         <button
           className="px-5 py-3 rounded-xl text-sm font-medium"
-          style={{ background: "var(--nt-dark)", color: "#fff", minHeight: 44 }}
+          style={{ background: "var(--nt-dark)", color: "var(--nt-on-mid)", minHeight: 44 }}
           onClick={() => setSheet(true)}
         >
           Abrir BottomSheet
@@ -204,9 +204,9 @@ export function UiShowcase() {
           cols={3}
           items={[
             { href: "#", icon: "🥗", label: "Verduras", color: "var(--nt-g)" },
-            { href: "#", icon: "🍎", label: "Frutas", color: "var(--nt-a)" },
+            { href: "#", icon: "🍎", label: "Frutas", color: "var(--nt-a-text)" },
             { href: "#", icon: "🍳", label: "Proteinas", color: "var(--nt-mid)" },
-            { href: "#", icon: "🌾", label: "Cereales", color: "var(--nt-a)" },
+            { href: "#", icon: "🌾", label: "Cereales", color: "var(--nt-a-text)" },
             { href: "#", icon: "🥛", label: "Lacteos", color: "var(--nt-soft)" },
             { href: "#", icon: "🥜", label: "Legumbres", color: "var(--nt-r)" },
           ]}

@@ -275,7 +275,7 @@ export default function ConstructorPage() {
                         key={s}
                         onClick={() => setPmSexo(s)}
                         className="flex-1 py-2 text-xs font-medium"
-                        style={pmSexo === s ? { background: "var(--nt-dark)", color: "#fff" } : { background: "var(--nt-bg)", color: "var(--nt-soft)" }}
+                        style={pmSexo === s ? { background: "var(--nt-dark)", color: "var(--nt-on-mid)" } : { background: "var(--nt-bg)", color: "var(--nt-soft)" }}
                       >
                         {s === "H" ? "Hombre" : "Mujer"}
                       </button>
@@ -351,7 +351,7 @@ export default function ConstructorPage() {
                         onClick={() => setPmMeta(key)}
                         className="py-1.5 text-xs rounded-lg font-medium"
                         style={pmMeta === key
-                          ? { background: "var(--nt-dark)", color: "#fff" }
+                          ? { background: "var(--nt-dark)", color: "var(--nt-on-mid)" }
                           : { background: "var(--nt-bg)", color: "var(--nt-soft)", border: "1px solid var(--nt-line)" }}
                       >
                         {labels[key]}
@@ -371,7 +371,7 @@ export default function ConstructorPage() {
                       onClick={() => setPmRestricciones(prev => prev.includes(r) ? prev.filter(x => x !== r) : [...prev, r])}
                       className="text-xs px-3 py-1.5 rounded-full font-medium"
                       style={pmRestricciones.includes(r)
-                        ? { background: "var(--nt-mid)", color: "#fff" }
+                        ? { background: "var(--nt-mid)", color: "var(--nt-on-mid)" }
                         : { background: "var(--nt-bg)", color: "var(--nt-soft)", border: "1px solid var(--nt-line)" }}
                     >
                       {r}
@@ -387,7 +387,7 @@ export default function ConstructorPage() {
               <button
                 onClick={handleParaMiSubmit}
                 className="w-full py-3 text-sm font-semibold rounded-xl"
-                style={{ background: "var(--nt-dark)", color: "#fff" }}
+                style={{ background: "var(--nt-dark)", color: "var(--nt-on-mid)" }}
               >
                 Empezar con mis datos
               </button>
@@ -423,7 +423,7 @@ export default function ConstructorPage() {
                   {p.restricciones.length > 0 && (
                     <span
                       className="inline-block text-xs mt-1 px-2 py-0.5 rounded-full"
-                      style={{ background: "var(--nt-abg)", color: "var(--nt-a)" }}
+                      style={{ background: "var(--nt-abg)", color: "var(--nt-a-text)" }}
                     >
                       {p.restricciones.join(", ")}
                     </span>
@@ -513,7 +513,7 @@ export default function ConstructorPage() {
                   )}
                   <span
                     className="text-xs rounded-lg px-2 py-1 font-medium"
-                    style={{ background: "var(--nt-dark)", color: "#fff" }}
+                    style={{ background: "var(--nt-dark)", color: "var(--nt-on-mid)" }}
                   >
                     + añadir
                   </span>
@@ -650,7 +650,7 @@ export default function ConstructorPage() {
         <button
           onClick={() => { setSelectorAbierto(false); setMostrarReto(true); }}
           className="w-full flex items-center justify-center gap-2 py-3 text-sm font-semibold rounded-xl"
-          style={{ background: "var(--nt-dark)", color: "#fff" }}
+          style={{ background: "var(--nt-dark)", color: "var(--nt-on-mid)" }}
         >
           <ClipboardCheck size={16} />
           Evaluar menú
@@ -779,7 +779,7 @@ export default function ConstructorPage() {
                     color: justificacion.trim().length >= 80
                       ? "var(--nt-g)"
                       : justificacion.trim().length >= 20
-                      ? "var(--nt-a)"
+                      ? "var(--nt-a-text)"
                       : "var(--nt-r)",
                   }}
                 >
@@ -800,7 +800,7 @@ export default function ConstructorPage() {
                     {(["energia", "proteina", "macros", "fibra", "restricciones", "justificacion"] as const).map(k => {
                       const r = retoResult[k];
                       const bg = r.luz === "verde" ? "var(--nt-gbg)" : r.luz === "ambar" ? "var(--nt-abg)" : "var(--nt-rbg)";
-                      const fg = r.luz === "verde" ? "var(--nt-g)" : r.luz === "ambar" ? "var(--nt-a)" : "var(--nt-r)";
+                      const fg = r.luz === "verde" ? "var(--nt-g)" : r.luz === "ambar" ? "var(--nt-a-text)" : "var(--nt-r)";
                       const etiquetas: Record<string, string> = {
                         energia: "Energía", proteina: "Proteína", macros: "Grasas",
                         fibra: "Fibra", restricciones: "Restricciones", justificacion: "Justificación",
@@ -840,7 +840,7 @@ export default function ConstructorPage() {
                   <button
                     onClick={generarCodigo}
                     className="w-full py-2.5 text-sm font-semibold rounded-xl"
-                    style={{ background: "var(--nt-mid)", color: "#fff" }}
+                    style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
                   >
                     Generar código de entrega
                   </button>
@@ -945,7 +945,7 @@ export default function ConstructorPage() {
                   onClick={() => setGrupoFiltro(g)}
                   className="flex-shrink-0 text-xs px-3 py-1.5 rounded-full font-medium whitespace-nowrap"
                   style={grupoFiltro === g
-                    ? { background: "var(--nt-dark)", color: "#fff" }
+                    ? { background: "var(--nt-dark)", color: "var(--nt-on-mid)" }
                     : { background: "var(--nt-card)", color: "var(--nt-soft)", border: "1px solid var(--nt-line)" }
                   }
                 >

@@ -23,7 +23,7 @@ const TIPO_LABEL: Record<string, string> = {
 
 function colorPuntos(puntos: 0 | 5 | 10) {
   if (puntos === 10) return { bg: "var(--nt-gbg)", border: "var(--nt-g)", text: "var(--nt-g)" }
-  if (puntos === 5) return { bg: "var(--nt-abg)", border: "var(--nt-a)", text: "var(--nt-a)" }
+  if (puntos === 5) return { bg: "var(--nt-abg)", border: "var(--nt-a)", text: "var(--nt-a-text)" }
   return { bg: "var(--nt-rbg)", border: "var(--nt-r)", text: "var(--nt-r)" }
 }
 
@@ -71,7 +71,7 @@ function PantallaIntro({ onIniciar }: { onIniciar: () => void }) {
       <button
         onClick={onIniciar}
         className="w-full py-4 rounded-2xl font-bold text-base"
-        style={{ background: "var(--nt-mid)", color: "#fff" }}
+        style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
       >
         Empezar 🍳
       </button>
@@ -186,7 +186,7 @@ function PantallaJuego({
         className="w-full py-3 rounded-xl font-semibold text-sm"
         style={{
           background: listo ? "var(--nt-mid)" : "var(--nt-line)",
-          color: listo ? "#fff" : "var(--nt-soft)",
+          color: listo ? "var(--nt-on-mid)" : "var(--nt-soft)",
         }}
       >
         Confirmar selección
@@ -269,7 +269,7 @@ function PantallaResultadoEscenario({
       <button
         onClick={onSiguiente}
         className="w-full py-3 rounded-xl font-semibold text-sm"
-        style={{ background: "var(--nt-mid)", color: "#fff" }}
+        style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
       >
         {esUltimo ? "Ver resultado final →" : "Siguiente escenario →"}
       </button>
@@ -330,7 +330,7 @@ function PantallaFinal({
       <button
         onClick={onReiniciar}
         className="w-full py-3 rounded-xl font-semibold text-sm"
-        style={{ background: "var(--nt-mid)", color: "#fff" }}
+        style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
       >
         Volver a jugar
       </button>

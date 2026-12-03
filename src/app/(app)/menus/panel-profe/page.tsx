@@ -23,7 +23,7 @@ interface FilaAnalisis {
 
 const LUZ_COLORS: Record<Luz, { fg: string; bg: string }> = {
   verde: { fg: "var(--nt-g)", bg: "var(--nt-gbg)" },
-  ambar: { fg: "var(--nt-a)", bg: "var(--nt-abg)" },
+  ambar: { fg: "var(--nt-a-text)", bg: "var(--nt-abg)" },
   rojo:  { fg: "var(--nt-r)", bg: "var(--nt-rbg)" },
 };
 
@@ -125,7 +125,7 @@ export default function PanelProfePage() {
           <button
             onClick={descargarCSV}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg"
-            style={{ background: "var(--nt-dark)", color: "#fff" }}
+            style={{ background: "var(--nt-dark)", color: "var(--nt-on-mid)" }}
           >
             <Download size={13} />
             CSV
@@ -157,7 +157,7 @@ export default function PanelProfePage() {
             className="w-full py-3 text-sm font-semibold rounded-xl"
             style={{
               background: codigosRaw.trim() ? "var(--nt-dark)" : "var(--nt-line)",
-              color: codigosRaw.trim() ? "#fff" : "var(--nt-soft)",
+              color: codigosRaw.trim() ? "var(--nt-on-mid)" : "var(--nt-soft)",
             }}
           >
             Analizar menús

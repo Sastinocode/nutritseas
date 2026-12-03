@@ -365,7 +365,7 @@ export default function PanelPage() {
                         onClick={() => devolverMenu(m.id, devolverState.comentario)}
                         disabled={procesando === m.id || !devolverState.comentario.trim()}
                         className="flex-1 py-2 rounded-xl text-sm font-semibold disabled:opacity-50"
-                        style={{ background: "var(--nt-abg)", color: "var(--nt-a)" }}
+                        style={{ background: "var(--nt-abg)", color: "var(--nt-a-text)" }}
                       >
                         {procesando === m.id ? "Enviando…" : "🔄 Confirmar devolución"}
                       </button>
@@ -473,7 +473,7 @@ export default function PanelPage() {
           <button
             onClick={() => setModalTarea({ ...FORM_VACIO })}
             className="text-xs px-3 py-1.5 rounded-full font-semibold"
-            style={{ background: "var(--nt-mid)", color: "#fff" }}
+            style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
           >
             + Nueva tarea
           </button>
@@ -618,7 +618,7 @@ export default function PanelPage() {
                   ))}
                 </div>
                 {a.racha > 0 && (
-                  <span className="text-xs" style={{ color: "var(--nt-a)" }}>🔥{a.racha}</span>
+                  <span className="text-xs" style={{ color: "var(--nt-a-text)" }}>🔥{a.racha}</span>
                 )}
                 <button
                   onClick={() => cambiarBloqueo(a.id, a.estado !== "bloqueado")}
@@ -771,7 +771,7 @@ export default function PanelPage() {
                 onClick={() => guardarTarea(modalTarea)}
                 disabled={guardandoTarea || !modalTarea.titulo.trim()}
                 className="flex-1 text-sm py-2.5 rounded-xl font-semibold disabled:opacity-50"
-                style={{ background: "var(--nt-mid)", color: "#fff" }}
+                style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
               >
                 {guardandoTarea ? "Guardando…" : modalTarea.id ? "Guardar cambios" : "Crear tarea"}
               </button>

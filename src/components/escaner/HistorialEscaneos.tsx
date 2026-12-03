@@ -417,7 +417,7 @@ export default function HistorialEscaneos({ onProductoAnadido, onIrAEscanear }: 
                 style={{
                   minHeight: 36,
                   background: modoComparar ? "var(--nt-dark)" : "var(--nt-card)",
-                  color: modoComparar ? "var(--nt-bg)" : "var(--nt-soft)",
+                  color: modoComparar ? "var(--nt-on-mid)" : "var(--nt-soft)",
                   border: "1px solid var(--nt-line)",
                 }}
               >
@@ -563,7 +563,7 @@ function BotonReintentar({ onClick, cargando }: { onClick: () => void; cargando:
       onClick={onClick}
       disabled={cargando}
       className="inline-flex items-center gap-2 px-4 rounded-full text-sm font-semibold flex-shrink-0 disabled:opacity-60"
-      style={{ minHeight: 44, background: "var(--nt-dark)", color: "var(--nt-bg)" }}
+      style={{ minHeight: 44, background: "var(--nt-dark)", color: "var(--nt-on-mid)" }}
     >
       <RefreshCw size={16} className={cargando ? "animate-spin" : ""} />
       {cargando ? "Cargando…" : "Reintentar"}

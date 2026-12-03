@@ -103,7 +103,7 @@ export function TabAlimentos() {
         <button
           onClick={add}
           disabled={saving}
-          className="w-full py-2 rounded-xl text-sm font-medium text-white"
+          className="w-full py-2 rounded-xl text-sm font-medium text-nt-on-mid"
           style={{ background: "var(--nt-dark)", opacity: saving ? 0.5 : 1, minHeight: 44 }}
         >
           {saving ? "Guardando…" : "Añadir alimento"}
@@ -141,7 +141,7 @@ export function TabAlimentos() {
                         className="text-[10px] px-1.5 py-0.5 rounded-full shrink-0"
                         style={a.coherencia_ok
                           ? { background: "var(--nt-gbg)", color: "var(--nt-g)" }
-                          : { background: "var(--nt-abg)", color: "var(--nt-a)" }
+                          : { background: "var(--nt-abg)", color: "var(--nt-a-text)" }
                         }
                       >
                         {a.coherencia_ok ? "OK" : "Rev."}

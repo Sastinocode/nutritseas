@@ -88,7 +88,7 @@ export function TabCrearPlato() {
   return (
     <div className="space-y-4">
       {alimentos.length === 0 && (
-        <div className="rounded-xl p-4 text-sm" style={{ background: "var(--nt-abg)", color: "var(--nt-a)" }}>
+        <div className="rounded-xl p-4 text-sm" style={{ background: "var(--nt-abg)", color: "var(--nt-a-text)" }}>
           Primero añade alimentos en la pestaña «Mis alimentos»
         </div>
       )}
@@ -129,7 +129,7 @@ export function TabCrearPlato() {
             />
             <button
               onClick={addIngrediente}
-              className="px-4 rounded-xl text-sm font-medium text-white shrink-0"
+              className="px-4 rounded-xl text-sm font-medium text-nt-on-mid shrink-0"
               style={{ background: "var(--nt-mid)", minHeight: 44 }}
             >
               Añadir
@@ -189,7 +189,7 @@ export function TabCrearPlato() {
       <button
         onClick={guardar}
         disabled={saving || !nombre.trim() || ingredientes.length === 0}
-        className="w-full py-3 rounded-xl font-semibold text-white"
+        className="w-full py-3 rounded-xl font-semibold text-nt-on-mid"
         style={{
           background: "var(--nt-dark)",
           opacity: (saving || !nombre.trim() || ingredientes.length === 0) ? 0.4 : 1,

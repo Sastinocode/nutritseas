@@ -102,7 +102,7 @@ export function ModoSemana() {
 
   if (alimentos.length === 0) return (
     <div className="rounded-xl p-5 text-center" style={{ background: "var(--nt-abg)" }}>
-      <p className="text-sm font-medium" style={{ color: "var(--nt-a)" }}>Aún no tienes alimentos propios</p>
+      <p className="text-sm font-medium" style={{ color: "var(--nt-a-text)" }}>Aún no tienes alimentos propios</p>
       <p className="text-xs mt-2" style={{ color: "var(--nt-soft)" }}>
         Ve al Laboratorio → Mis alimentos y añade los tuyos
       </p>
@@ -122,7 +122,7 @@ export function ModoSemana() {
             onClick={() => setVista(key)}
             className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium"
             style={vista === key
-              ? { background: "var(--nt-dark)", color: "#fff" }
+              ? { background: "var(--nt-dark)", color: "var(--nt-on-mid)" }
               : { color: "var(--nt-soft)" }
             }
           >
@@ -147,15 +147,15 @@ export function ModoSemana() {
                   onClick={() => setDiaActivo(isOpen ? null : idx)}
                 >
                   <span className="text-sm font-semibold"
-                    style={{ color: isOpen ? "#fff" : "var(--nt-dark)" }}>
+                    style={{ color: isOpen ? "var(--nt-on-mid)" : "var(--nt-dark)" }}>
                     {dia}
                   </span>
                   <div className="flex items-center gap-2">
                     <span className="text-xs"
-                      style={{ color: isOpen ? "rgba(255,255,255,0.7)" : "var(--nt-soft)" }}>
+                      style={{ color: isOpen ? "color-mix(in srgb, var(--nt-on-mid) 85%, transparent)" : "var(--nt-soft)" }}>
                       {items.length > 0 ? `${items.length} alim. · ${kcal} kcal` : "vacío"}
                     </span>
-                    <span style={{ color: isOpen ? "#fff" : "var(--nt-soft)", fontSize: "0.6rem" }}>
+                    <span style={{ color: isOpen ? "var(--nt-on-mid)" : "var(--nt-soft)", fontSize: "0.6rem" }}>
                       {isOpen ? "▲" : "▼"}
                     </span>
                   </div>
@@ -173,7 +173,7 @@ export function ModoSemana() {
                               className="px-2.5 py-1 rounded-full text-xs font-medium"
                               style={yaEsta
                                 ? { background: "var(--nt-bg)", color: "var(--nt-soft)", border: "1px solid var(--nt-line)" }
-                                : { background: "var(--nt-dark)", color: "#fff" }
+                                : { background: "var(--nt-dark)", color: "var(--nt-on-mid)" }
                               }
                             >
                               {a.nombre}
@@ -235,7 +235,7 @@ export function ModoSemana() {
             }, { kcal: 0, p: 0, h: 0, g: 0 })
             return (
               <div className="rounded-xl p-3 mt-1" style={{ background: "var(--nt-dark)" }}>
-                <p className="text-xs font-medium mb-2" style={{ color: "rgba(255,255,255,0.65)" }}>Total semanal</p>
+                <p className="text-xs font-medium mb-2" style={{ color: "color-mix(in srgb, var(--nt-on-mid) 85%, transparent)" }}>Total semanal</p>
                 <div className="grid grid-cols-4 gap-1 text-xs text-center">
                   {[
                     { l: "Kcal", v: Math.round(tot.kcal) },
@@ -244,8 +244,8 @@ export function ModoSemana() {
                     { l: "G",    v: `${Math.round(tot.g  * 10) / 10}g` },
                   ].map(({ l, v }) => (
                     <div key={l}>
-                      <div className="font-bold" style={{ color: "#fff" }}>{v}</div>
-                      <div style={{ color: "rgba(255,255,255,0.65)" }}>{l}</div>
+                      <div className="font-bold" style={{ color: "var(--nt-on-mid)" }}>{v}</div>
+                      <div style={{ color: "color-mix(in srgb, var(--nt-on-mid) 85%, transparent)" }}>{l}</div>
                     </div>
                   ))}
                 </div>

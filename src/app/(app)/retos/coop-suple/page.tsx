@@ -46,7 +46,7 @@ function colorPerfil(pts: number): { bg: string; border: string; text: string } 
   if (pts === 100)
     return { bg: "var(--nt-gbg)", border: "var(--nt-g)", text: "var(--nt-g)" }
   if (pts === 50)
-    return { bg: "var(--nt-abg)", border: "var(--nt-a)", text: "var(--nt-a)" }
+    return { bg: "var(--nt-abg)", border: "var(--nt-a)", text: "var(--nt-a-text)" }
   return { bg: "var(--nt-rbg)", border: "var(--nt-r)", text: "var(--nt-r)" }
 }
 
@@ -90,7 +90,7 @@ function PantallaIntro({ onIniciar }: { onIniciar: () => void }) {
       </div>
       <button
         onClick={onIniciar}
-        className="w-full py-3 rounded-2xl font-bold text-white"
+        className="w-full py-3 rounded-2xl font-bold text-nt-on-mid"
         style={{ background: "var(--nt-mid)" }}
       >
         Empezar
@@ -182,7 +182,7 @@ function PantallaJuego({
                 </p>
                 <span
                   className="text-xs px-2 py-0.5 rounded-full"
-                  style={{ background: "var(--nt-abg)", color: "var(--nt-a)" }}
+                  style={{ background: "var(--nt-abg)", color: "var(--nt-a-text)" }}
                 >
                   {perfil.rol}
                 </span>
@@ -213,7 +213,7 @@ function PantallaJuego({
                     className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full font-medium transition-all"
                     style={{
                       background: yaSeleccionado ? "var(--nt-mid)" : "var(--nt-bg)",
-                      color: yaSeleccionado ? "white" : "var(--nt-soft)",
+                      color: yaSeleccionado ? "var(--nt-on-mid)" : "var(--nt-soft)",
                       border: yaSeleccionado
                         ? "1px solid var(--nt-mid)"
                         : "1px solid var(--nt-line)",
@@ -224,7 +224,7 @@ function PantallaJuego({
                       className="w-2 h-2 rounded-full flex-shrink-0"
                       style={{
                         background: yaSeleccionado
-                          ? "white"
+                          ? "var(--nt-on-mid)"
                           : sup.l === "g"
                             ? "var(--nt-g)"
                             : "var(--nt-a)",
@@ -265,7 +265,7 @@ function PantallaJuego({
                 className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full font-medium transition-all"
                 style={{
                   background: ningunoActivo ? "var(--nt-soft)" : "var(--nt-bg)",
-                  color: ningunoActivo ? "white" : "var(--nt-soft)",
+                  color: ningunoActivo ? "var(--nt-on-mid)" : "var(--nt-soft)",
                   border: ningunoActivo
                     ? "1px solid var(--nt-soft)"
                     : "1px solid var(--nt-line)",
@@ -273,7 +273,7 @@ function PantallaJuego({
               >
                 <span
                   className="w-2 h-2 rounded-full flex-shrink-0"
-                  style={{ background: ningunoActivo ? "white" : "var(--nt-soft)" }}
+                  style={{ background: ningunoActivo ? "var(--nt-on-mid)" : "var(--nt-soft)" }}
                 />
                 Ninguno
               </button>
@@ -288,7 +288,7 @@ function PantallaJuego({
         className="w-full py-3 rounded-2xl font-bold"
         style={{
           background: todoConfirmado ? "var(--nt-mid)" : "var(--nt-line)",
-          color: todoConfirmado ? "white" : "var(--nt-soft)",
+          color: todoConfirmado ? "var(--nt-on-mid)" : "var(--nt-soft)",
         }}
       >
         Confirmar equipo
@@ -362,7 +362,7 @@ function PantallaResultado({
               </p>
               <span
                 className="text-xs px-2 py-0.5 rounded-full ml-auto"
-                style={{ background: "var(--nt-abg)", color: "var(--nt-a)" }}
+                style={{ background: "var(--nt-abg)", color: "var(--nt-a-text)" }}
               >
                 {perfil.rol}
               </span>
@@ -420,7 +420,7 @@ function PantallaResultado({
 
       <button
         onClick={onSiguiente}
-        className="w-full py-3 rounded-2xl font-bold text-white"
+        className="w-full py-3 rounded-2xl font-bold text-nt-on-mid"
         style={{ background: "var(--nt-mid)" }}
       >
         {esUltimo ? "Ver resultado final" : "Siguiente día →"}
@@ -518,7 +518,7 @@ function PantallaFinal({
                     </span>
                     <span
                       className="px-1.5 py-0.5 rounded-full text-xs flex-shrink-0"
-                      style={{ background: "var(--nt-abg)", color: "var(--nt-a)" }}
+                      style={{ background: "var(--nt-abg)", color: "var(--nt-a-text)" }}
                     >
                       {perfil.rol}
                     </span>

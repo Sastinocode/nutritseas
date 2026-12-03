@@ -86,6 +86,8 @@ Todas las rutas `/(app)/*` están protegidas por `NavShell` (Server Component): 
 
 **Nunca** escribir colores hex directos en componentes. Usar siempre `var(--nt-*)`.
 
+**Nada de blanco directo** (`text-white`, `#fff`, `"white"`, `rgba(255,255,255,…)`) en `src/app` ni `src/components`: encima del morado se usa `--nt-on-mid`. Lo vigila `src/test/sin-blanco-directo.test.ts`; si un caso de verdad necesita blanco, se añade a su lista de excepciones con el motivo. Todo texto debe llegar a 4,5:1 en claro y en oscuro.
+
 ## Sistema de diseño
 
 **Regla:** toda pantalla nueva usa los componentes de `src/components/ui/`. No crear `div` con estilos sueltos cuando existe un componente para ello.
@@ -115,6 +117,8 @@ Todas las rutas `/(app)/*` están protegidas por `NavShell` (Server Component): 
 |---|---|
 | `--nt-light` | Fondo suave de acento (chips `dark`, fondos destacados) |
 | `--nt-ink` | Texto de cuerpo con máximo contraste |
+| `--nt-on-mid` | Texto e iconos **encima de un fondo sólido** `--nt-dark`, `--nt-mid` o `--nt-soft` (botones, pestaña activa, HeroCard, barra lateral). Blanco en claro, casi negro en oscuro. Para texto secundario: `color-mix(in srgb, var(--nt-on-mid) 85%, transparent)` o `text-nt-on-mid/85`. Nunca más transparente que 85 %. |
+| `--nt-a-text` | Texto **ámbar** (avisos, estado «pendiente», semáforo ámbar) sobre `--nt-abg`, `--nt-card` o `--nt-bg`. `--nt-a` queda solo para bordes, barras, puntos e iconos. |
 | `--nt-carb` / `--nt-prot` / `--nt-fat` | Colores fijos de macros: hidratos, proteína, grasa (puntos y barras de `NutrientRow`) |
 | `--nt-green` | Verde de acento para estados positivos no semafóricos |
 | `--nt-r-sm … --nt-r-2xl`, `--nt-r-full` | Escala de radios de esquina (0.5rem → 1.5rem, píldora) |

@@ -364,7 +364,7 @@ function MacroFilas({ macros }: { macros: ReturnType<typeof calcularMacros> }) {
   if (kcal === 0) return null
 
   const filas = [
-    { label: "Proteínas", val: `${p.toFixed(1)} g`,   color: "var(--nt-a)"   },
+    { label: "Proteínas", val: `${p.toFixed(1)} g`,   color: "var(--nt-a-text)"   },
     { label: "Hidratos",  val: `${c.toFixed(1)} g`,   color: "var(--nt-mid)" },
     { label: "Grasas",    val: `${g.toFixed(1)} g`,   color: "var(--nt-r)"   },
     { label: "Fibra",     val: `${fib.toFixed(1)} g`, color: "var(--nt-g)"   },
@@ -489,7 +489,7 @@ export default function PlatoPage() {
             className="px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
             style={{
               background: tipoDia === t ? "var(--nt-mid)" : "var(--nt-card)",
-              color: tipoDia === t ? "#fff" : "var(--nt-soft)",
+              color: tipoDia === t ? "var(--nt-on-mid)" : "var(--nt-soft)",
               border: `1px solid ${tipoDia === t ? "var(--nt-mid)" : "var(--nt-line)"}`,
             }}
           >
@@ -510,7 +510,7 @@ export default function PlatoPage() {
             className="px-3 py-1 rounded-md text-sm font-medium transition-colors"
             style={{
               background: vista === v ? "var(--nt-mid)" : "transparent",
-              color: vista === v ? "#fff" : "var(--nt-soft)",
+              color: vista === v ? "var(--nt-on-mid)" : "var(--nt-soft)",
             }}
           >
             {v === "plato" ? "🍽 Plato" : "📊 Pirámide"}
@@ -676,7 +676,7 @@ export default function PlatoPage() {
             className="px-2.5 py-1 rounded-full text-xs font-medium"
             style={{
               background: grupoFiltro === null ? "var(--nt-mid)" : "var(--nt-bg)",
-              color: grupoFiltro === null ? "#fff" : "var(--nt-soft)",
+              color: grupoFiltro === null ? "var(--nt-on-mid)" : "var(--nt-soft)",
               border: "1px solid var(--nt-line)",
             }}
           >
@@ -689,7 +689,7 @@ export default function PlatoPage() {
               className="px-2.5 py-1 rounded-full text-xs font-medium"
               style={{
                 background: grupoFiltro === g ? "var(--nt-mid)" : "var(--nt-bg)",
-                color: grupoFiltro === g ? "#fff" : "var(--nt-soft)",
+                color: grupoFiltro === g ? "var(--nt-on-mid)" : "var(--nt-soft)",
                 border: "1px solid var(--nt-line)",
               }}
             >

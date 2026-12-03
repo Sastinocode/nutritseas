@@ -51,7 +51,7 @@ export function SignOutButton() {
           <div className="space-y-2">
             <button onClick={() => salir("normal")} disabled={saliendo}
               className="w-full rounded-xl text-sm font-semibold disabled:opacity-50"
-              style={{ minHeight: 48, background: "var(--nt-dark)", color: "var(--nt-bg)", border: "none" }}>
+              style={{ minHeight: 48, background: "var(--nt-dark)", color: "var(--nt-on-mid)", border: "none" }}>
               Cerrar sesión
             </button>
             <p className="text-xs px-1" style={{ color: "var(--nt-soft)" }}>

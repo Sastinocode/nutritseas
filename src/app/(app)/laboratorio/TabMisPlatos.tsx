@@ -25,7 +25,7 @@ const ESTADO_LABEL: Record<string, string> = {
 
 const ESTADO_COLOR: Record<string, { bg: string; color: string }> = {
   borrador:  { bg: "var(--nt-bg)",  color: "var(--nt-soft)" },
-  pendiente: { bg: "var(--nt-abg)", color: "var(--nt-a)"    },
+  pendiente: { bg: "var(--nt-abg)", color: "var(--nt-a-text)"    },
   aprobado:  { bg: "var(--nt-gbg)", color: "var(--nt-g)"    },
   rechazado: { bg: "var(--nt-rbg)", color: "var(--nt-r)"    },
 }
@@ -120,7 +120,7 @@ export function TabMisPlatos() {
                 <button
                   onClick={() => enviarAReto(p.id)}
                   className="flex items-center gap-1.5 px-3 rounded-lg text-xs font-medium"
-                  style={{ background: "var(--nt-mid)", color: "#fff", minHeight: 36 }}
+                  style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)", minHeight: 36 }}
                 >
                   <Send size={12} /> Enviar a reto
                 </button>

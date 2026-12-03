@@ -12,14 +12,14 @@ interface Props {
 function nsColor(g: string | null) {
   if (!g) return { color: "var(--nt-soft)", bg: "var(--nt-line)" }
   if (g === "a" || g === "b") return { color: "var(--nt-g)", bg: "var(--nt-gbg)" }
-  if (g === "c") return { color: "var(--nt-a)", bg: "var(--nt-abg)" }
+  if (g === "c") return { color: "var(--nt-a-text)", bg: "var(--nt-abg)" }
   return { color: "var(--nt-r)", bg: "var(--nt-rbg)" }
 }
 
 function novaColor(n: number | null) {
   if (!n) return { color: "var(--nt-soft)", bg: "var(--nt-line)" }
   if (n === 1) return { color: "var(--nt-g)", bg: "var(--nt-gbg)" }
-  if (n === 2) return { color: "var(--nt-a)", bg: "var(--nt-abg)" }
+  if (n === 2) return { color: "var(--nt-a-text)", bg: "var(--nt-abg)" }
   return { color: "var(--nt-r)", bg: "var(--nt-rbg)" }
 }
 

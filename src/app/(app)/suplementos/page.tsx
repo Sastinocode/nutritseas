@@ -9,7 +9,7 @@ type Tab = "semaforo" | "bulos" | "quiz";
 
 const SEM_STYLE: Record<Semaforo, { text: string; bg: string; label: string; emoji: string }> = {
   g: { text: "var(--nt-g)", bg: "var(--nt-gbg)", label: "Verde · Eficacia comprobada", emoji: "🟢" },
-  a: { text: "var(--nt-a)", bg: "var(--nt-abg)", label: "Ámbar · Posible efecto / según el caso", emoji: "🟡" },
+  a: { text: "var(--nt-a-text)", bg: "var(--nt-abg)", label: "Ámbar · Posible efecto / según el caso", emoji: "🟡" },
   r: { text: "var(--nt-r)", bg: "var(--nt-rbg)", label: "Rojo · Sin evidencia o desaconsejado", emoji: "🔴" },
 };
 
@@ -196,7 +196,7 @@ export default function SuplementosPage() {
               </p>
               <button
                 onClick={resetQuiz}
-                className="px-6 py-3 rounded-xl font-semibold text-white"
+                className="px-6 py-3 rounded-xl font-semibold text-nt-on-mid"
                 style={{ background: "var(--nt-dark)" }}
               >
                 Repetir quiz
@@ -247,13 +247,13 @@ export default function SuplementosPage() {
                 <div>
                   <div
                     className="rounded-xl px-4 py-3 mb-4 text-sm"
-                    style={{ background: "var(--nt-abg)", color: "var(--nt-a)" }}
+                    style={{ background: "var(--nt-abg)", color: "var(--nt-a-text)" }}
                   >
                     💡 {SUPQ[qIdx].e}
                   </div>
                   <button
                     onClick={siguiente}
-                    className="w-full py-3 rounded-xl font-semibold text-white"
+                    className="w-full py-3 rounded-xl font-semibold text-nt-on-mid"
                     style={{ background: "var(--nt-dark)" }}
                   >
                     {qIdx < SUPQ.length - 1 ? "Siguiente →" : "Ver resultado"}

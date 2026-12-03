@@ -86,7 +86,7 @@ export default function CalcularPage() {
                 className="flex-1 py-2 rounded-xl text-sm font-medium capitalize transition-colors"
                 style={
                   sexo === s
-                    ? { background: "var(--nt-dark)", color: "#fff" }
+                    ? { background: "var(--nt-dark)", color: "var(--nt-on-mid)" }
                     : { background: "var(--nt-bg)", color: "var(--nt-soft)", border: "1px solid var(--nt-line)" }
                 }
               >
@@ -158,7 +158,7 @@ export default function CalcularPage() {
                 className="w-full flex items-center gap-3 p-3 rounded-xl text-left transition-colors"
                 style={
                   meta === k
-                    ? { background: "var(--nt-dark)", color: "#fff" }
+                    ? { background: "var(--nt-dark)", color: "var(--nt-on-mid)" }
                     : { background: "var(--nt-bg)", border: "1px solid var(--nt-line)", color: "var(--nt-ink)" }
                 }
               >
@@ -175,7 +175,7 @@ export default function CalcularPage() {
         {/* Botón */}
         <button
           onClick={calcular}
-          className="w-full py-3 rounded-xl font-semibold text-white transition-opacity"
+          className="w-full py-3 rounded-xl font-semibold text-nt-on-mid transition-opacity"
           style={{ background: "var(--nt-dark)" }}
         >
           Calcular
@@ -188,7 +188,7 @@ export default function CalcularPage() {
           {resultado.aviso && (
             <div
               className="rounded-xl p-4 text-sm"
-              style={{ background: "var(--nt-abg)", color: "var(--nt-a)", border: "1px solid var(--nt-a)" }}
+              style={{ background: "var(--nt-abg)", color: "var(--nt-a-text)", border: "1px solid var(--nt-a)" }}
             >
               ⚠️ {resultado.aviso}
             </div>
@@ -231,7 +231,7 @@ export default function CalcularPage() {
                     <div className="flex items-center gap-2 mb-1.5">
                       <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: color }} />
                       <span className="text-sm font-medium flex-1" style={{ color: "var(--nt-dark)" }}>{label}</span>
-                      <span className="text-sm font-bold" style={{ color }}>{g} g</span>
+                      <span className="text-sm font-bold" style={{ color: "var(--nt-ink)" }}>{g} g</span>
                       <span className="text-xs" style={{ color: "var(--nt-soft)" }}>({pct} %)</span>
                     </div>
                     <div className="h-2 rounded-full ml-4" style={{ background: "var(--nt-line)" }}>

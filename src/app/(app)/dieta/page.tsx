@@ -346,8 +346,8 @@ export default function DietaPage() {
           style={{ background: "var(--nt-mid)", bottom: "80px", right: "16px" }}
           aria-label="Añadir alimento"
         >
-          <Plus size={20} style={{ color: "var(--nt-bg)" }} />
-          <span className="text-sm font-bold" style={{ color: "var(--nt-bg)" }}>Añadir</span>
+          <Plus size={20} style={{ color: "var(--nt-on-mid)" }} />
+          <span className="text-sm font-bold" style={{ color: "var(--nt-on-mid)" }}>Añadir</span>
         </button>
       )}
 
@@ -455,7 +455,7 @@ function TabHoy({
         <div className="flex gap-3">
           {[
             { label: "P", val: totales.p, obj: objetivo?.macros.p, c: "var(--nt-g)" },
-            { label: "HC", val: totales.c, obj: objetivo?.macros.h, c: "var(--nt-a)" },
+            { label: "HC", val: totales.c, obj: objetivo?.macros.h, c: "var(--nt-a-text)" },
             { label: "G", val: totales.g, obj: objetivo?.macros.g, c: "var(--nt-r)" },
           ].map((m) => (
             <div
@@ -489,7 +489,7 @@ function TabHoy({
             border: `1px solid ${cafMg >= 400 ? "var(--nt-r)" : "var(--nt-a)"}`,
           }}
         >
-          <p className="text-sm font-semibold" style={{ color: cafMg >= 400 ? "var(--nt-r)" : "var(--nt-a)" }}>
+          <p className="text-sm font-semibold" style={{ color: cafMg >= 400 ? "var(--nt-r)" : "var(--nt-a-text)" }}>
             ☕ {cafMg} mg de cafeína hoy
           </p>
           <p className="text-xs mt-1" style={{ color: "var(--nt-dark)" }}>
@@ -743,7 +743,7 @@ function TabAlimentos() {
             className="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold"
             style={{
               background: grupoSel === g ? "var(--nt-mid)" : "var(--nt-card)",
-              color: grupoSel === g ? "var(--nt-bg)" : "var(--nt-soft)",
+              color: grupoSel === g ? "var(--nt-on-mid)" : "var(--nt-soft)",
               border: "1px solid var(--nt-line)",
             }}
           >
@@ -1005,7 +1005,7 @@ function TabEntregar({ totalesHoy }: { totalesHoy: { kcal: number; p: number; c:
   if (cargando) return <div className="p-6 text-sm text-center" style={{ color: "var(--nt-soft)" }}>Cargando…</div>
 
   const estadoColor = (c: string) =>
-    c === "aprobado" ? "var(--nt-g)" : c === "pendiente" ? "var(--nt-a)" : c === "rechazado" ? "var(--nt-r)" : "var(--nt-soft)"
+    c === "aprobado" ? "var(--nt-g)" : c === "pendiente" ? "var(--nt-a-text)" : c === "rechazado" ? "var(--nt-r)" : "var(--nt-soft)"
   const estadoBg = (c: string) =>
     c === "aprobado" ? "var(--nt-gbg)" : c === "pendiente" ? "var(--nt-abg)" : c === "rechazado" ? "var(--nt-rbg)" : "var(--nt-bg)"
   const estadoLabel = (c: string) =>
@@ -1074,7 +1074,7 @@ function TabEntregar({ totalesHoy }: { totalesHoy: { kcal: number; p: number; c:
               {[
                 { label: "Kcal", val: String(Math.round(totalesHoy.kcal)), c: "var(--nt-mid)" },
                 { label: "P", val: `${Math.round(totalesHoy.p)}g`, c: "var(--nt-g)" },
-                { label: "HC", val: `${Math.round(totalesHoy.c)}g`, c: "var(--nt-a)" },
+                { label: "HC", val: `${Math.round(totalesHoy.c)}g`, c: "var(--nt-a-text)" },
                 { label: "G", val: `${Math.round(totalesHoy.g)}g`, c: "var(--nt-r)" },
               ].map((m) => (
                 <div key={m.label} className="flex-1 rounded-lg py-2 text-center text-xs"
@@ -1110,7 +1110,7 @@ function TabEntregar({ totalesHoy }: { totalesHoy: { kcal: number; p: number; c:
                 <button onClick={entregar}
                   disabled={enviando || menuActivo.compartido === "pendiente" || menuActivo.compartido === "aprobado"}
                   className="w-full py-3 rounded-xl text-sm font-bold disabled:opacity-50"
-                  style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}>
+                  style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}>
                   {enviando ? "Enviando…"
                     : menuActivo.compartido === "pendiente" ? "Ya enviado (pendiente)"
                     : menuActivo.compartido === "aprobado" ? "Menú ya aprobado ✓"
@@ -1200,7 +1200,7 @@ function BottomSheetAlimento({
 
   const semColorMap: Record<string, string> = {
     g: "var(--nt-g)",
-    a: "var(--nt-a)",
+    a: "var(--nt-a-text)",
     r: "var(--nt-r)",
   }
   const semLabelMap: Record<string, string> = {
@@ -1255,7 +1255,7 @@ function BottomSheetAlimento({
                   className="flex-1 py-2 rounded-lg text-xs font-semibold"
                   style={{
                     background: tipo === t ? "var(--nt-mid)" : "var(--nt-bg)",
-                    color: tipo === t ? "var(--nt-bg)" : "var(--nt-soft)",
+                    color: tipo === t ? "var(--nt-on-mid)" : "var(--nt-soft)",
                     border: "1px solid var(--nt-line)",
                   }}
                 >
@@ -1454,7 +1454,7 @@ function BottomSheetAlimento({
               {/* Aviso cafeína si aplica */}
               {tipo === "suplemento" && selSuplemento?.cafeina_mg && (
                 <div className="rounded-lg p-3" style={{ background: "var(--nt-abg)", border: "1px solid var(--nt-a)" }}>
-                  <p className="text-xs font-semibold" style={{ color: "var(--nt-a)" }}>
+                  <p className="text-xs font-semibold" style={{ color: "var(--nt-a-text)" }}>
                     ☕ Contiene cafeína
                   </p>
                   <p className="text-xs mt-1" style={{ color: "var(--nt-dark)" }}>
@@ -1474,7 +1474,7 @@ function BottomSheetAlimento({
               <button
                 onClick={confirmar}
                 className="w-full py-3 rounded-xl font-bold text-sm"
-                style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}
+                style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
               >
                 Añadir al registro
               </button>
@@ -1629,7 +1629,7 @@ function ModalExportarPdf({
           onClick={exportar}
           disabled={generando}
           className="w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50"
-          style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}
+          style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
         >
           {puedeCompartir ? <Share2 size={18} /> : <FileDown size={18} />}
           {generando ? "Generando PDF…" : puedeCompartir ? "Compartir PDF" : "Descargar PDF"}
@@ -1722,7 +1722,7 @@ function ModalExportarPdfMenu({
           {error && <p className="text-xs text-center" style={{ color: "var(--nt-r)" }}>{error}</p>}
           <button onClick={exportar} disabled={generando}
             className="w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50"
-            style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}>
+            style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}>
             {puedeCompartir ? <Share2 size={18} /> : <FileDown size={18} />}
             {generando ? "Generando PDF…" : puedeCompartir ? "Compartir PDF" : "Descargar PDF"}
           </button>
@@ -1803,7 +1803,7 @@ function GuiaOnboarding({ onClose }: { onClose: () => void }) {
           <button
             onClick={() => { if (ultimo) onClose(); else setSlide(i => i + 1) }}
             className="w-full py-3 rounded-xl font-bold text-sm"
-            style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}
+            style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
           >
             {ultimo ? "¡Empezar!" : "Siguiente →"}
           </button>

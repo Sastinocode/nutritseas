@@ -136,7 +136,7 @@ export default function BarcodeScanner({ onProductoAnadido }: Props) {
             <button
               onClick={empezarEscaneo}
               className="w-full max-w-xs flex items-center justify-center gap-3 py-4 rounded-2xl text-base font-semibold"
-              style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}
+              style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
             >
               <Camera size={22} />
               Escanear código de barras
@@ -233,7 +233,7 @@ export default function BarcodeScanner({ onProductoAnadido }: Props) {
             <button
               onClick={reintentar}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold"
-              style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}
+              style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
             >
               <RotateCcw size={16} /> Reintentar
             </button>
@@ -261,7 +261,7 @@ export default function BarcodeScanner({ onProductoAnadido }: Props) {
           <button
             onClick={reintentar}
             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold"
-            style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}
+            style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
           >
             <RotateCcw size={16} /> Escanear otro
           </button>
@@ -300,7 +300,7 @@ export default function BarcodeScanner({ onProductoAnadido }: Props) {
               className="flex-1 py-3 rounded-xl text-sm font-semibold"
               style={{
                 background: codigoManual.trim() ? "var(--nt-mid)" : "var(--nt-line)",
-                color: codigoManual.trim() ? "var(--nt-bg)" : "var(--nt-soft)",
+                color: codigoManual.trim() ? "var(--nt-on-mid)" : "var(--nt-soft)",
               }}
             >
               Buscar

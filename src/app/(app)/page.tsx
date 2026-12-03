@@ -41,7 +41,7 @@ const MODULOS: Modulo[] = [
     titulo: "Menús y timing",
     descripcion: "Platos de ejemplo y timing de entreno.",
     bg: "var(--nt-abg)",
-    acento: "var(--nt-a)",
+    acento: "var(--nt-a-text)",
   },
   {
     href: "/suplementos",
@@ -49,7 +49,7 @@ const MODULOS: Modulo[] = [
     titulo: "Suplementos",
     descripcion: "Semáforo de evidencia y detector de bulos.",
     bg: "var(--nt-abg)",
-    acento: "var(--nt-a)",
+    acento: "var(--nt-a-text)",
   },
   {
     href: "/laboratorio",
@@ -89,7 +89,7 @@ const MODULOS: Modulo[] = [
     titulo: "Calcula",
     descripcion: "Gasto energético y macros personalizados.",
     bg: "var(--nt-abg)",
-    acento: "var(--nt-a)",
+    acento: "var(--nt-a-text)",
   },
   {
     href: "/tareas",

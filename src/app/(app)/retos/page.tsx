@@ -91,7 +91,7 @@ function PantallaFinal({
       <button
         onClick={onReiniciar}
         className="w-full py-3 rounded-xl font-semibold text-sm"
-        style={{ background: "var(--nt-mid)", color: "#fff" }}
+        style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
       >
         Volver a intentarlo
       </button>
@@ -183,7 +183,7 @@ function TarjetaPregunta({
           <button
             onClick={onSiguiente}
             className="w-full py-3 rounded-xl font-semibold text-sm"
-            style={{ background: "var(--nt-mid)", color: "#fff" }}
+            style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
           >
             {numeroPregunta < totalPreguntas ? "Siguiente →" : "Ver resultado"}
           </button>
@@ -446,7 +446,7 @@ export default function RetosPage() {
           <button
             onClick={iniciar}
             className="w-full py-4 rounded-2xl font-bold text-base"
-            style={{ background: "var(--nt-mid)", color: "#fff" }}
+            style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
           >
             Iniciar quiz 🎯
           </button>

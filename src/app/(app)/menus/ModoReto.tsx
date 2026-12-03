@@ -91,8 +91,8 @@ export function ModoReto() {
       {/* Info */}
       <div className="rounded-xl p-4 border" style={{ background: "var(--nt-abg)", borderColor: "var(--nt-a)" }}>
         <div className="flex items-center gap-2 mb-1">
-          <Trophy size={15} style={{ color: "var(--nt-a)" }} />
-          <span className="text-sm font-semibold" style={{ color: "var(--nt-a)" }}>Modo Reto · +{XP_MENU} XP</span>
+          <Trophy size={15} style={{ color: "var(--nt-a-text)" }} />
+          <span className="text-sm font-semibold" style={{ color: "var(--nt-a-text)" }}>Modo Reto · +{XP_MENU} XP</span>
         </div>
         <p className="text-xs" style={{ color: "var(--nt-soft)" }}>
           Selecciona al menos 2 platos de la clase para armar tu menú del día.
@@ -159,16 +159,16 @@ export function ModoReto() {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <span className="text-sm font-medium" style={{ color: activo ? "#fff" : "var(--nt-dark)" }}>
+                  <span className="text-sm font-medium" style={{ color: activo ? "var(--nt-on-mid)" : "var(--nt-dark)" }}>
                     {p.nombre}
                   </span>
                   {p.descripcion && (
-                    <p className="text-xs mt-0.5 truncate" style={{ color: activo ? "rgba(255,255,255,0.65)" : "var(--nt-soft)" }}>
+                    <p className="text-xs mt-0.5 truncate" style={{ color: activo ? "color-mix(in srgb, var(--nt-on-mid) 85%, transparent)" : "var(--nt-soft)" }}>
                       {p.descripcion}
                     </p>
                   )}
                 </div>
-                <span className="text-xs shrink-0" style={{ color: activo ? "rgba(255,255,255,0.75)" : "var(--nt-soft)" }}>
+                <span className="text-xs shrink-0" style={{ color: activo ? "color-mix(in srgb, var(--nt-on-mid) 85%, transparent)" : "var(--nt-soft)" }}>
                   {p.kcal_total} kcal
                 </span>
               </div>
@@ -182,7 +182,7 @@ export function ModoReto() {
         <button
           onClick={enviar}
           disabled={seleccion.size < 2 || submitting}
-          className="w-full py-3 rounded-xl font-semibold text-white"
+          className="w-full py-3 rounded-xl font-semibold text-nt-on-mid"
           style={{
             background: "var(--nt-mid)",
             opacity: (seleccion.size < 2 || submitting) ? 0.4 : 1,

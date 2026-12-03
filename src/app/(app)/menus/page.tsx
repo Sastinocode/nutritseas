@@ -12,7 +12,7 @@ type Vista = "plan" | "timing" | "competicion";
 const MENU_CARDS: { nombre: NombreMenu; emoji: string; color: string; bg: string }[] = [
   { nombre: "Día de entreno", emoji: "💪", color: "var(--nt-dark)", bg: "var(--nt-light)" },
   { nombre: "Día de descanso", emoji: "😴", color: "var(--nt-g)", bg: "var(--nt-gbg)" },
-  { nombre: "Pérdida de grasa", emoji: "🔥", color: "var(--nt-a)", bg: "var(--nt-abg)" },
+  { nombre: "Pérdida de grasa", emoji: "🔥", color: "var(--nt-a-text)", bg: "var(--nt-abg)" },
   { nombre: "Vegetariano", emoji: "🌱", color: "var(--nt-g)", bg: "var(--nt-gbg)" },
 ];
 
@@ -57,9 +57,9 @@ export default function MenusPage() {
               className="flex items-center gap-3 rounded-xl px-4 py-3 text-left border"
               style={{ background: "var(--nt-abg)", borderColor: "var(--nt-a)" }}
             >
-              <Trophy size={20} style={{ color: "var(--nt-a)", flexShrink: 0 }} />
+              <Trophy size={20} style={{ color: "var(--nt-a-text)", flexShrink: 0 }} />
               <div className="flex-1">
-                <div className="text-sm font-semibold" style={{ color: "var(--nt-a)" }}>Modo Reto</div>
+                <div className="text-sm font-semibold" style={{ color: "var(--nt-a-text)" }}>Modo Reto</div>
                 <div className="text-xs mt-0.5" style={{ color: "var(--nt-soft)" }}>Platos de clase · +10 XP</div>
               </div>
             </button>
@@ -94,15 +94,15 @@ export default function MenusPage() {
             style={{ background: "var(--nt-dark)" }}
           >
             <div className="flex items-center gap-3">
-              <ChefHat size={22} style={{ color: "#fff" }} />
+              <ChefHat size={22} style={{ color: "var(--nt-on-mid)" }} />
               <div>
-                <div className="font-bold text-sm" style={{ color: "#fff" }}>Constructor de menús</div>
-                <div className="text-xs" style={{ color: "rgba(255,255,255,0.65)" }}>
+                <div className="font-bold text-sm" style={{ color: "var(--nt-on-mid)" }}>Constructor de menús</div>
+                <div className="text-xs" style={{ color: "color-mix(in srgb, var(--nt-on-mid) 85%, transparent)" }}>
                   Diseña y valora un menú diario completo
                 </div>
               </div>
             </div>
-            <ChevronRight size={18} style={{ color: "rgba(255,255,255,0.65)" }} />
+            <ChevronRight size={18} style={{ color: "color-mix(in srgb, var(--nt-on-mid) 85%, transparent)" }} />
           </Link>
 
           {/* Selector de vista */}
@@ -117,7 +117,7 @@ export default function MenusPage() {
             className="flex-1 py-2 rounded-lg text-sm font-medium transition-colors"
             style={
               vista === v
-                ? { background: "var(--nt-dark)", color: "#fff" }
+                ? { background: "var(--nt-dark)", color: "var(--nt-on-mid)" }
                 : { color: "var(--nt-soft)" }
             }
           >
@@ -185,7 +185,7 @@ export default function MenusPage() {
           {/* Total */}
           <div
             className="rounded-xl p-4 mt-4 flex justify-between items-center"
-            style={{ background: "var(--nt-dark)", color: "#fff" }}
+            style={{ background: "var(--nt-dark)", color: "var(--nt-on-mid)" }}
           >
             <span className="font-semibold">Total del día</span>
             <span className="text-xl font-bold">{totalKcal} kcal</span>
@@ -212,7 +212,7 @@ export default function MenusPage() {
               <div className="flex items-center gap-2 mb-2">
                 <div
                   className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0"
-                  style={{ background: "var(--nt-dark)", color: "#fff" }}
+                  style={{ background: "var(--nt-dark)", color: "var(--nt-on-mid)" }}
                 >
                   {i + 1}
                 </div>

@@ -195,7 +195,7 @@ const SEM_COLOR: Record<string, string> = {
 function SemaforoIcon({ color }: { color: string }) {
   const styles: Record<string, { dot: string; label: string; labelColor: string; borderColor: string }> = {
     verde: { dot: "var(--nt-g)", label: "Evidencia sólida", labelColor: "var(--nt-g)", borderColor: "var(--nt-g)" },
-    ambar: { dot: "var(--nt-a)", label: "Evidencia limitada", labelColor: "var(--nt-a)", borderColor: "var(--nt-a)" },
+    ambar: { dot: "var(--nt-a)", label: "Evidencia limitada", labelColor: "var(--nt-a-text)", borderColor: "var(--nt-a)" },
     rojo: { dot: "var(--nt-r)", label: "No recomendado", labelColor: "var(--nt-r)", borderColor: "var(--nt-r)" },
   };
   const s = styles[color];
@@ -320,7 +320,7 @@ export default function AprendePage() {
                     <span className="font-semibold text-base" style={{ color: "var(--nt-ink)" }}>{m.nombre}</span>
                     <span
                       className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full"
-                      style={{ background: m.bg, color: m.color }}
+                      style={{ background: m.bg, color: "var(--nt-ink)" }}
                     >
                       {m.kcal}
                     </span>
@@ -338,7 +338,7 @@ export default function AprendePage() {
                       {m.recomendacion.map((r, j) => (
                         <div key={j} className="flex items-center justify-between text-xs rounded px-2 py-1" style={{ background: "var(--nt-card)" }}>
                           <span style={{ color: "var(--nt-soft)" }}>{r.nivel}</span>
-                          <span className="font-bold" style={{ color: m.color }}>{r.cantidad}</span>
+                          <span className="font-bold" style={{ color: "var(--nt-ink)" }}>{r.cantidad}</span>
                         </div>
                       ))}
                     </div>

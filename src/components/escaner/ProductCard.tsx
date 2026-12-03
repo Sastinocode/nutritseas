@@ -18,45 +18,45 @@ type Sem = { color: string; bg: string }
 
 function semKcal(v: number): Sem {
   if (v < 150) return { color: "var(--nt-g)", bg: "var(--nt-gbg)" }
-  if (v < 350) return { color: "var(--nt-a)", bg: "var(--nt-abg)" }
+  if (v < 350) return { color: "var(--nt-a-text)", bg: "var(--nt-abg)" }
   return { color: "var(--nt-r)", bg: "var(--nt-rbg)" }
 }
 function semProt(v: number): Sem {
   if (v >= 15) return { color: "var(--nt-g)", bg: "var(--nt-gbg)" }
-  if (v >= 7)  return { color: "var(--nt-a)", bg: "var(--nt-abg)" }
+  if (v >= 7)  return { color: "var(--nt-a-text)", bg: "var(--nt-abg)" }
   return { color: "var(--nt-r)", bg: "var(--nt-rbg)" }
 }
 function semHC(v: number): Sem {
   if (v < 15) return { color: "var(--nt-g)", bg: "var(--nt-gbg)" }
-  if (v < 40) return { color: "var(--nt-a)", bg: "var(--nt-abg)" }
+  if (v < 40) return { color: "var(--nt-a-text)", bg: "var(--nt-abg)" }
   return { color: "var(--nt-r)", bg: "var(--nt-rbg)" }
 }
 function semGrasa(v: number): Sem {
   if (v < 5)  return { color: "var(--nt-g)", bg: "var(--nt-gbg)" }
-  if (v < 20) return { color: "var(--nt-a)", bg: "var(--nt-abg)" }
+  if (v < 20) return { color: "var(--nt-a-text)", bg: "var(--nt-abg)" }
   return { color: "var(--nt-r)", bg: "var(--nt-rbg)" }
 }
 function colorFSA(sem: "verde" | "ambar" | "rojo"): Sem {
   if (sem === "verde") return { color: "var(--nt-g)", bg: "var(--nt-gbg)" }
-  if (sem === "ambar") return { color: "var(--nt-a)", bg: "var(--nt-abg)" }
+  if (sem === "ambar") return { color: "var(--nt-a-text)", bg: "var(--nt-abg)" }
   return { color: "var(--nt-r)", bg: "var(--nt-rbg)" }
 }
 
 function nsColor(g: "a" | "b" | "c" | "d" | "e" | null) {
   if (!g) return { color: "var(--nt-soft)", bg: "var(--nt-line)" }
   if (g === "a" || g === "b") return { color: "var(--nt-g)", bg: "var(--nt-gbg)" }
-  if (g === "c") return { color: "var(--nt-a)", bg: "var(--nt-abg)" }
+  if (g === "c") return { color: "var(--nt-a-text)", bg: "var(--nt-abg)" }
   return { color: "var(--nt-r)", bg: "var(--nt-rbg)" }
 }
 function novaColor(n: 1 | 2 | 3 | 4 | null) {
   if (!n) return { color: "var(--nt-soft)", bg: "var(--nt-line)" }
   if (n === 1) return { color: "var(--nt-g)", bg: "var(--nt-gbg)" }
-  if (n === 2) return { color: "var(--nt-a)", bg: "var(--nt-abg)" }
+  if (n === 2) return { color: "var(--nt-a-text)", bg: "var(--nt-abg)" }
   return { color: "var(--nt-r)", bg: "var(--nt-rbg)" }
 }
 function aditivoColor(s: "verde" | "ambar" | "rojo") {
   if (s === "verde") return { color: "var(--nt-g)", bg: "var(--nt-gbg)" }
-  if (s === "ambar") return { color: "var(--nt-a)", bg: "var(--nt-abg)" }
+  if (s === "ambar") return { color: "var(--nt-a-text)", bg: "var(--nt-abg)" }
   return { color: "var(--nt-r)", bg: "var(--nt-rbg)" }
 }
 
@@ -317,7 +317,7 @@ export default function ProductCard({ producto, onAnadir, onVolver, textoVolver 
           className="rounded-2xl p-4"
           style={{ background: "var(--nt-abg)", border: "1px solid var(--nt-a)" }}
         >
-          <p className="text-xs font-semibold mb-1" style={{ color: "var(--nt-a)" }}>
+          <p className="text-xs font-semibold mb-1" style={{ color: "var(--nt-a-text)" }}>
             Alérgenos
           </p>
           <p className="text-xs capitalize" style={{ color: "var(--nt-dark)" }}>
@@ -372,7 +372,7 @@ export default function ProductCard({ producto, onAnadir, onVolver, textoVolver 
       <button
         onClick={() => setModalAnadir(true)}
         className="w-full py-3.5 rounded-2xl font-semibold flex items-center justify-center gap-2"
-        style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}
+        style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
       >
         <Plus size={18} /> Añadir a mi dieta
       </button>
@@ -424,7 +424,7 @@ export default function ProductCard({ producto, onAnadir, onVolver, textoVolver 
             <button
               onClick={() => { setModalAnadir(false); onAnadir(gramos) }}
               className="w-full py-3.5 rounded-2xl font-semibold"
-              style={{ background: "var(--nt-mid)", color: "var(--nt-bg)" }}
+              style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
             >
               Confirmar
             </button>

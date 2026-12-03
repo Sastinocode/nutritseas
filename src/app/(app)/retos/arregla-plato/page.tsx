@@ -63,7 +63,7 @@ function PantallaIntro({ onIniciar }: { onIniciar: () => void }) {
       <button
         onClick={onIniciar}
         className="w-full py-4 rounded-2xl font-bold text-base"
-        style={{ background: "var(--nt-mid)", color: "#fff" }}
+        style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
       >
         Empezar 🍽️
       </button>
@@ -204,7 +204,7 @@ function PantallaJuego({
         className="w-full py-3 rounded-xl font-semibold text-sm"
         style={{
           background: listo ? "var(--nt-mid)" : "var(--nt-line)",
-          color: listo ? "#fff" : "var(--nt-soft)",
+          color: listo ? "var(--nt-on-mid)" : "var(--nt-soft)",
         }}
       >
         Ver resultado
@@ -290,7 +290,7 @@ function PantallaResultado({
       <button
         onClick={onSiguiente}
         className="w-full py-3 rounded-xl font-semibold text-sm"
-        style={{ background: "var(--nt-mid)", color: "#fff" }}
+        style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
       >
         {esUltimo ? "Ver resultado final →" : "Siguiente escenario →"}
       </button>
@@ -358,7 +358,7 @@ function PantallaFinal({
       <button
         onClick={onReiniciar}
         className="w-full py-3 rounded-xl font-semibold text-sm"
-        style={{ background: "var(--nt-mid)", color: "#fff" }}
+        style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
       >
         Volver a jugar
       </button>

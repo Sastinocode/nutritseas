@@ -14,7 +14,7 @@ export function FabButton({ children, onClick, label, className = "", style }: F
       onClick={onClick}
       aria-label={label}
       className={`inline-flex items-center gap-2 px-5 py-3 rounded-full font-semibold text-sm shadow-md active:opacity-80 transition-opacity ${className}`}
-      style={{ background: "var(--nt-dark)", color: "var(--nt-bg)", minHeight: "44px", ...style }}
+      style={{ background: "var(--nt-dark)", color: "var(--nt-on-mid)", minHeight: "44px", ...style }}
     >
       {children}
     </button>

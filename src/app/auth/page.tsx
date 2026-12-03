@@ -149,7 +149,7 @@ export default function AuthPage() {
               className="flex-1 py-2 transition-colors"
               style={
                 modo === m
-                  ? { background: "var(--nt-mid)", color: "#fff" }
+                  ? { background: "var(--nt-mid)", color: "var(--nt-on-mid)" }
                   : { color: "var(--nt-mid)" }
               }
             >
@@ -245,7 +245,7 @@ function BtnSubmit({
       type="submit"
       disabled={cargando}
       className="w-full py-2.5 rounded-xl font-semibold text-sm transition-opacity disabled:opacity-50"
-      style={{ background: "var(--nt-mid)", color: "#fff" }}
+      style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
     >
       {cargando ? "Cargando…" : label}
     </button>

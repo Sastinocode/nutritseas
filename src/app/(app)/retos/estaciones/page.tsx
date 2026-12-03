@@ -329,7 +329,7 @@ export default function EstacionesPage() {
             >
               <span
                 className="text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0"
-                style={{ background: "var(--nt-mid)", color: "#fff" }}
+                style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
               >
                 {i + 1}
               </span>
@@ -354,7 +354,7 @@ export default function EstacionesPage() {
         <button
           onClick={() => setGameState("feeding")}
           className="w-full py-3.5 rounded-xl font-bold text-sm"
-          style={{ background: "var(--nt-mid)", color: "#fff" }}
+          style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
         >
           ¡Empezar el reto! 🚀
         </button>
@@ -392,7 +392,7 @@ export default function EstacionesPage() {
                 className="inline-block mt-2 px-2 py-0.5 rounded-full text-xs font-medium"
                 style={{
                   background: tipoEstacion === "resistencia" ? "var(--nt-gbg)" : "var(--nt-abg)",
-                  color: tipoEstacion === "resistencia" ? "var(--nt-g)" : "var(--nt-a)",
+                  color: tipoEstacion === "resistencia" ? "var(--nt-g)" : "var(--nt-a-text)",
                 }}
               >
                 {tipoEstacion === "resistencia" ? "🫀 Resistencia" : "🏋️ Fuerza"}
@@ -441,7 +441,7 @@ export default function EstacionesPage() {
   if (gameState === "result" && lastOpcion) {
     const esIdeal = lastOpcion.puntos === 10
     const esMediocre = lastOpcion.puntos === 5
-    const resultColor = esIdeal ? "var(--nt-g)" : esMediocre ? "var(--nt-a)" : "var(--nt-r)"
+    const resultColor = esIdeal ? "var(--nt-g)" : esMediocre ? "var(--nt-a-text)" : "var(--nt-r)"
     const resultBg = esIdeal ? "var(--nt-gbg)" : esMediocre ? "var(--nt-abg)" : "var(--nt-rbg)"
     const resultMsg = esIdeal ? "¡Elección perfecta!" : esMediocre ? "Podría mejorar" : "Mala elección"
     const resultEmoji = esIdeal ? "✅" : esMediocre ? "⚠️" : "❌"
@@ -488,7 +488,7 @@ export default function EstacionesPage() {
         <button
           onClick={() => siguiente(currentResults)}
           className="w-full py-3.5 rounded-xl font-bold text-sm"
-          style={{ background: "var(--nt-mid)", color: "#fff" }}
+          style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
         >
           {esUltima ? "Ver resultado final 🏆" : "Siguiente estación →"}
         </button>
@@ -554,7 +554,7 @@ export default function EstacionesPage() {
             r.opcion.puntos === 10
               ? "var(--nt-g)"
               : r.opcion.puntos === 5
-                ? "var(--nt-a)"
+                ? "var(--nt-a-text)"
                 : "var(--nt-r)"
           return (
             <div
@@ -587,7 +587,7 @@ export default function EstacionesPage() {
       <button
         onClick={reiniciar}
         className="w-full py-3.5 rounded-xl font-bold text-sm"
-        style={{ background: "var(--nt-mid)", color: "#fff" }}
+        style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
       >
         Volver a intentarlo
       </button>

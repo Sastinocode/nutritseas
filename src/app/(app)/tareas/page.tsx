@@ -25,7 +25,7 @@ type Entrega = {
 type TareaConEntrega = Tarea & { entrega: Entrega | null }
 
 const ESTADO_ETIQUETA: Record<string, { label: string; color: string; bg: string }> = {
-  enviada: { label: "Enviada · En revisión", color: "var(--nt-a)", bg: "var(--nt-abg)" },
+  enviada: { label: "Enviada · En revisión", color: "var(--nt-a-text)", bg: "var(--nt-abg)" },
   aprobada: { label: "Aprobada ✓", color: "var(--nt-g)", bg: "var(--nt-gbg)" },
   rechazada: { label: "Rechazada", color: "var(--nt-r)", bg: "var(--nt-rbg)" },
 }
@@ -96,7 +96,7 @@ function FormularioEntrega({
         type="submit"
         disabled={cargando || !contenido.trim()}
         className="w-full py-2.5 rounded-xl font-semibold text-sm disabled:opacity-50"
-        style={{ background: "var(--nt-mid)", color: "#fff" }}
+        style={{ background: "var(--nt-mid)", color: "var(--nt-on-mid)" }}
       >
         {cargando ? "Enviando…" : "Enviar tarea"}
       </button>
@@ -213,7 +213,7 @@ function TarjetaTarea({
           {entrega?.estado === "enviada" && (
             <div
               className="rounded-xl p-3 text-sm"
-              style={{ background: "var(--nt-abg)", color: "var(--nt-a)" }}
+              style={{ background: "var(--nt-abg)", color: "var(--nt-a-text)" }}
             >
               ⏳ Tu entrega está pendiente de revisión.
             </div>

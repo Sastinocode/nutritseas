@@ -58,7 +58,7 @@ export function ModoPoraMi() {
 
   if (alimentos.length === 0) return (
     <div className="rounded-xl p-5 text-center" style={{ background: "var(--nt-abg)" }}>
-      <p className="text-sm font-medium" style={{ color: "var(--nt-a)" }}>Aún no tienes alimentos propios</p>
+      <p className="text-sm font-medium" style={{ color: "var(--nt-a-text)" }}>Aún no tienes alimentos propios</p>
       <p className="text-xs mt-2" style={{ color: "var(--nt-soft)" }}>
         Ve al Laboratorio → Mis alimentos y añade los tuyos
       </p>
@@ -85,7 +85,7 @@ export function ModoPoraMi() {
                 className="px-2.5 py-1 rounded-full text-xs font-medium"
                 style={yaEsta
                   ? { background: "var(--nt-bg)", color: "var(--nt-soft)", border: "1px solid var(--nt-line)" }
-                  : { background: "var(--nt-dark)", color: "#fff" }
+                  : { background: "var(--nt-dark)", color: "var(--nt-on-mid)" }
                 }
               >
                 {a.nombre}

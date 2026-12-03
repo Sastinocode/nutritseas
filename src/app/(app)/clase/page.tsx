@@ -176,7 +176,7 @@ export default async function ClasePage() {
                   <span className="text-sm font-semibold truncate" style={{ color: "var(--nt-dark)" }}>
                     {perfil.nombre}
                     {esYo && (
-                      <span className="ml-1 text-xs font-normal" style={{ color: "var(--nt-a)" }}>
+                      <span className="ml-1 text-xs font-normal" style={{ color: "var(--nt-a-text)" }}>
                         (tú)
                       </span>
                     )}
@@ -188,7 +188,7 @@ export default async function ClasePage() {
                     Nv. {perfil.nivel}
                   </span>
                   {perfil.racha > 0 && (
-                    <span className="text-xs shrink-0" style={{ color: "var(--nt-a)" }}>
+                    <span className="text-xs shrink-0" style={{ color: "var(--nt-a-text)" }}>
                       🔥{perfil.racha}
                     </span>
                   )}
