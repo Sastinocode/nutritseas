@@ -860,7 +860,7 @@ export default function ConstructorPage() {
                           setTimeout(() => setCopiado(false), 2500);
                         }}
                         className="w-full py-2 text-xs font-medium rounded-lg flex items-center justify-center gap-2"
-                        style={{ background: copiado ? "var(--nt-g)" : "var(--nt-dark)", color: "#fff" }}
+                        style={{ background: copiado ? "var(--nt-g)" : "var(--nt-dark)", color: "var(--nt-bg)" }}
                       >
                         {copiado ? <><Check size={14} /> Copiado</> : <><Copy size={14} /> Copiar código</>}
                       </button>

@@ -312,7 +312,7 @@ export default function AprendePage() {
                 <div className="flex items-center gap-3">
                   <div
                     className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold"
-                    style={{ background: m.color, color: "#fff" }}
+                    style={{ background: m.bg, color: "var(--nt-ink)", border: `2px solid ${m.color}` }}
                   >
                     {m.inicial}
                   </div>

@@ -135,11 +135,13 @@ export default function MenusPage() {
               <button
                 key={nombre}
                 onClick={() => setMenuActivo(nombre)}
+                aria-pressed={menuActivo === nombre}
                 className="rounded-xl p-3 text-left transition-all"
+                // El ámbar no llega a 4,5:1 con ningún texto en claro: se marca con el borde de color.
                 style={{
-                  background: menuActivo === nombre ? color : bg,
+                  background: bg,
                   border: `2px solid ${menuActivo === nombre ? color : "transparent"}`,
-                  color: menuActivo === nombre ? "#fff" : color,
+                  color: "var(--nt-ink)",
                 }}
               >
                 <div className="text-2xl mb-1">{emoji}</div>

@@ -211,7 +211,7 @@ export default function JardinPage() {
           className="w-full py-4 rounded-2xl font-bold text-base transition-all"
           style={{
             background: regadoHoy ? "var(--nt-line)" : "var(--nt-g)",
-            color: regadoHoy ? "var(--nt-soft)" : "#fff",
+            color: regadoHoy ? "var(--nt-soft)" : "var(--nt-bg)",
             cursor: regadoHoy ? "not-allowed" : "pointer",
           }}
         >

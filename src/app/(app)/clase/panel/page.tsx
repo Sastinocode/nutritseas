@@ -569,7 +569,7 @@ export default function PanelPage() {
                     <button
                       onClick={() => borrarTarea(t.id)}
                       className="text-xs px-3 py-1.5 rounded-lg font-semibold"
-                      style={{ background: "var(--nt-r)", color: "#fff" }}
+                      style={{ background: "var(--nt-r)", color: "var(--nt-bg)" }}
                     >
                       Borrar
                     </button>
