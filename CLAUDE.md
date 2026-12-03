@@ -109,6 +109,21 @@ Todas las rutas `/(app)/*` están protegidas por `NavShell` (Server Component): 
 | `Toast` | Notificación temporal flotante (`success/error/info`) | Feedback de acciones: guardado, error, confirmación |
 | `Skeleton` / `SkeletonCard` | Placeholder animado de carga | Sustituir contenido mientras llega de Supabase |
 
+### Tokens nuevos (además de la tabla de colores)
+
+| Token | Uso |
+|---|---|
+| `--nt-light` | Fondo suave de acento (chips `dark`, fondos destacados) |
+| `--nt-ink` | Texto de cuerpo con máximo contraste |
+| `--nt-carb` / `--nt-prot` / `--nt-fat` | Colores fijos de macros: hidratos, proteína, grasa (puntos y barras de `NutrientRow`) |
+| `--nt-green` | Verde de acento para estados positivos no semafóricos |
+| `--nt-r-sm … --nt-r-2xl`, `--nt-r-full` | Escala de radios de esquina (0.5rem → 1.5rem, píldora) |
+| `--nt-s-sm` / `--nt-s-md` / `--nt-s-lg` | Sombras (tarjeta, flotante, modal) |
+| `--nt-t-xs … --nt-t-xl` | Escala de tamaños de texto (0.75rem → 1.375rem) |
+| `--nt-sp-1 … --nt-sp-8` | Escala de espaciado (0.25rem → 2rem) |
+
+Los tokens de base y de semáforo tienen versión oscura en `globals.css` (`prefers-color-scheme: dark` y `[data-theme="dark"]`); los de macros y `--nt-green` son iguales en ambos modos.
+
 ### Espaciado estándar
 
 ```
