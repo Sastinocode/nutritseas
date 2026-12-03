@@ -29,7 +29,7 @@ import { calcularObjetivo, calcularMacros } from "@/lib/nutricion"
 import type { Macros } from "@/lib/nutricion"
 import { createClient } from "@/lib/supabase/client"
 import type { MenuParaPdf, ItemMenuResuelto, OpcionesPdf } from "@/lib/pdf/modelo"
-import BarcodeScanner from "@/components/escaner/BarcodeScanner"
+import TabEscanear, { type VistaEscanear } from "@/components/escaner/TabEscanear"
 import type { ProductoOFF } from "@/lib/openfoodfacts"
 
 const supabase = createClient()
@@ -220,6 +220,7 @@ const TABS = [
 
 export default function DietaPage() {
   const [tab, setTab] = useState<Tab>("hoy")
+  const [vistaEscanear, setVistaEscanear] = useState<VistaEscanear>("escanear")
   const [diario, setDiario] = useState<DiarioDieta>({})
   const [bottomSheet, setBottomSheet] = useState(false)
   const [mostrarGuia, setMostrarGuia] = useState(false)
@@ -228,6 +229,12 @@ export default function DietaPage() {
 
   useEffect(() => {
     setDiario(leerDiario())
+    // Acceso directo desde Inicio: /dieta?tab=escanear&vista=historial
+    const q = new URLSearchParams(window.location.search)
+    if (q.get("tab") === "escanear") {
+      if (q.get("vista") === "historial") setVistaEscanear("historial")
+      setTab("escanear")
+    }
     try {
       if (!localStorage.getItem("nt_onboarding_v1")) setMostrarGuia(true)
     } catch {}
@@ -325,7 +332,9 @@ export default function DietaPage() {
       )}
       {tab === "semana" && <TabSemana diario={diario} />}
       {tab === "alimentos" && <TabAlimentos />}
-      {tab === "escanear" && <BarcodeScanner onProductoAnadido={handleAnadirEscaneado} />}
+      {tab === "escanear" && (
+        <TabEscanear onProductoAnadido={handleAnadirEscaneado} vistaInicial={vistaEscanear} />
+      )}
       {tab === "resumen" && <TabResumen entradas={entradasHoy} diario={diario} />}
       {tab === "entregar" && <TabEntregar totalesHoy={calcTotales(entradasHoy)} />}
 

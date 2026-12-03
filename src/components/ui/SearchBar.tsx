@@ -32,6 +32,7 @@ export function SearchBar({ value, onChange, placeholder = "Buscar…", classNam
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-label={placeholder}
         style={inputSt}
       />
     </div>

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { ArrowLeft, Plus, X } from "lucide-react"
 import type { ProductoOFF } from "@/lib/openfoodfacts"
 import { buscarAditivo } from "@/data/aditivos"
@@ -10,6 +10,8 @@ interface Props {
   producto: ProductoOFF
   onAnadir: (gramos: number) => void
   onVolver: () => void
+  textoVolver?: string
+  extra?: ReactNode
 }
 
 type Sem = { color: string; bg: string }
@@ -97,7 +99,7 @@ function generarResumen(p: ProductoOFF): string[] {
   return frases.slice(0, 4)
 }
 
-export default function ProductCard({ producto, onAnadir, onVolver }: Props) {
+export default function ProductCard({ producto, onAnadir, onVolver, textoVolver = "Escanear otro", extra }: Props) {
   const [gramos, setGramos] = useState(producto.porcion ?? 100)
   const [modalAnadir, setModalAnadir] = useState(false)
 
@@ -135,7 +137,7 @@ export default function ProductCard({ producto, onAnadir, onVolver }: Props) {
         className="flex items-center gap-1 text-sm"
         style={{ color: "var(--nt-soft)" }}
       >
-        <ArrowLeft size={16} /> Escanear otro
+        <ArrowLeft size={16} /> {textoVolver}
       </button>
 
       {/* Header */}
@@ -295,6 +297,20 @@ export default function ProductCard({ producto, onAnadir, onVolver }: Props) {
         </div>
       </div>
 
+      {producto.ingredientes && (
+        <div
+          className="rounded-2xl p-4"
+          style={{ background: "var(--nt-card)", border: "1px solid var(--nt-line)" }}
+        >
+          <p className="text-xs font-semibold mb-1" style={{ color: "var(--nt-soft)" }}>
+            Ingredientes
+          </p>
+          <p className="text-xs leading-relaxed" style={{ color: "var(--nt-dark)" }}>
+            {producto.ingredientes}
+          </p>
+        </div>
+      )}
+
       {/* Allergens */}
       {producto.alergenos.length > 0 && (
         <div
@@ -350,6 +366,8 @@ export default function ProductCard({ producto, onAnadir, onVolver }: Props) {
           </div>
         </div>
       )}
+
+      {extra}
 
       <button
         onClick={() => setModalAnadir(true)}

@@ -137,3 +137,57 @@ export async function listarEscaneos(supabase: SupabaseClient): Promise<Escaneo[
   if (error) return null
   return data as Escaneo[]
 }
+
+export async function marcarFavorito(supabase: SupabaseClient, id: string, favorito: boolean): Promise<boolean> {
+  const { error } = await supabase.from("escaneos").update({ favorito }).eq("id", id)
+  return !error
+}
+
+export async function borrarEscaneos(supabase: SupabaseClient, ids: string[]): Promise<boolean> {
+  if (ids.length === 0) return true
+  const { error } = await supabase.from("escaneos").delete().in("id", ids)
+  return !error
+}
+
+// RLS limita el borrado a las filas del propio usuario.
+export async function borrarTodoHistorial(supabase: SupabaseClient): Promise<boolean> {
+  const { error } = await supabase.from("escaneos").delete().not("id", "is", null)
+  return !error
+}
+
+export async function actualizarDatosEscaneo(
+  supabase: SupabaseClient,
+  id: string,
+  p: ProductoOFF,
+): Promise<Escaneo | null> {
+  const f = filaDesdeProducto(p)
+  const { data, error } = await supabase
+    .from("escaneos")
+    .update({ nombre: f.nombre, marca: f.marca, imagen_url: f.imagen_url, datos: f.datos })
+    .eq("id", id)
+    .select()
+    .single()
+  if (error) return null
+  return data as Escaneo
+}
+
+// Copia del historial en el móvil para verlo sin conexión. Va ligada al usuario
+// para que en un móvil compartido nadie vea la copia de otro.
+export const LS_CACHE_HISTORIAL = "nt_escaneos_cache_v1"
+
+export function guardarCacheHistorial(uid: string, lista: Escaneo[]): void {
+  try {
+    localStorage.setItem(LS_CACHE_HISTORIAL, JSON.stringify({ uid, lista }))
+  } catch {}
+}
+
+export function leerCacheHistorial(uid: string): Escaneo[] | null {
+  try {
+    const raw = localStorage.getItem(LS_CACHE_HISTORIAL)
+    if (!raw) return null
+    const c = JSON.parse(raw) as { uid?: string; lista?: Escaneo[] }
+    return c.uid === uid && Array.isArray(c.lista) ? c.lista : null
+  } catch {
+    return null
+  }
+}

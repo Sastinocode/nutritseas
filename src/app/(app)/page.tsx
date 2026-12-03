@@ -28,6 +28,14 @@ const MODULOS: Modulo[] = [
     acento: "var(--nt-g)",
   },
   {
+    href: "/dieta?tab=escanear&vista=historial",
+    emoji: "🏷️",
+    titulo: "Mis escaneos",
+    descripcion: "Productos que has escaneado, también sin conexión.",
+    bg: "var(--nt-light)",
+    acento: "var(--nt-dark)",
+  },
+  {
     href: "/menus",
     emoji: "🍽️",
     titulo: "Menús y timing",
